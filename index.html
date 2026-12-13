@@ -217,37 +217,80 @@
 
           <!-- Podstawowe informacje -->
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div class="flex items-center justify-between gap-2 bg-violet-50 border border-violet-200 rounded-xl px-3 py-2">
-              <div class="min-w-0">
-                <p class="text-[11px] font-extrabold text-violet-900">Asystent przepisu AI</p>
-                <p class="text-[10px] text-violet-700 leading-tight">Wypełnij podświetlone pola (Nazwa i Ilość) i kliknij przycisk</p>
+            <!-- Wyróżniona sekcja pól wejściowych dla AI (ten sam kolor co przycisk Generuj z AI) -->
+            <div class="p-3 rounded-2xl bg-indigo-50/80 border-2 border-indigo-400 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                  <span class="text-[11px] font-extrabold text-indigo-950">Wypełnij podświetlone pola dla AI:</span>
+                </div>
+                <button
+                  type="button"
+                  id="btn-generate-recipe-ai"
+                  class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm shadow-indigo-600/30 transition"
+                  title="Wypełnij podświetlone pola (Nazwa potrawy oraz Ilość), a AI wygeneruje przepis oraz wersję Thermomix TM6 (bez cukru)"
+                >
+                  <span class="material-symbols-rounded text-base">auto_awesome</span>
+                  <span>Generuj z AI</span>
+                </button>
               </div>
-              <button
-                type="button"
-                id="btn-generate-recipe-ai"
-                class="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 active:scale-95 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm shadow-violet-600/25 shrink-0 transition"
-                title="Wygeneruj składniki, kroki oraz wersję Thermomix TM6 z zamiennikiem cukru"
-              >
-                <span class="material-symbols-rounded text-base">auto_awesome</span>
-                <span>Generuj z AI</span>
-              </button>
-            </div>
 
-            <div>
-              <label for="field-title" class="flex items-center justify-between text-xs font-extrabold text-violet-800 mb-1">
-                <span>Nazwa potrawy *</span>
-                <span class="text-[10px] font-bold text-violet-600">Pole dla AI</span>
-              </label>
-              <input
-                type="text"
-                id="field-title"
-                required
-                placeholder="np. Pierogi ruskie z cebulką"
-                class="w-full px-3.5 py-2.5 bg-violet-50/60 border-2 border-violet-400 rounded-xl text-sm font-semibold text-slate-900 placeholder-violet-400/80 focus:bg-white focus:border-violet-600 focus:outline-none focus:ring-2 focus:ring-violet-300"
-              />
-              <div id="ai-title-gen-status" class="hidden mt-2 p-2.5 rounded-xl bg-violet-50 border border-violet-200 flex items-center gap-2 text-xs font-bold text-violet-800">
-                <div class="w-4 h-4 border-2 border-violet-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
-                <span>Generowanie przepisu oraz wersji Thermomix TM6 bez cukru...</span>
+              <div>
+                <label for="field-title" class="block text-xs font-extrabold text-indigo-950 mb-1">Nazwa potrawy *</label>
+                <input
+                  type="text"
+                  id="field-title"
+                  required
+                  placeholder="np. Pierogi ruskie z cebulką"
+                  class="w-full px-3.5 py-2.5 bg-white border-2 border-indigo-400 rounded-xl text-sm font-semibold text-slate-900 placeholder-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                />
+              </div>
+
+              <div>
+                <label for="field-servings" class="block text-xs font-extrabold text-indigo-950 mb-1">Ilość i jednostka (np. porcje obiadowe, sztuki) *</label>
+                <div class="grid grid-cols-12 gap-1.5">
+                  <div class="col-span-6 flex items-center gap-1">
+                    <button
+                      type="button"
+                      id="btn-servings-dec"
+                      aria-label="Zmniejsz ilość"
+                      class="w-8 h-10 rounded-xl bg-white border-2 border-indigo-400 hover:bg-indigo-100 active:scale-95 text-indigo-900 font-extrabold text-sm flex items-center justify-center shrink-0 transition"
+                    >−</button>
+                    <input
+                      type="number"
+                      id="field-servings"
+                      min="1"
+                      value="4"
+                      class="w-full min-w-0 h-10 px-1.5 bg-white border-2 border-indigo-400 rounded-xl text-xs font-extrabold text-center text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                    />
+                    <button
+                      type="button"
+                      id="btn-servings-inc"
+                      aria-label="Zwiększ ilość"
+                      class="w-8 h-10 rounded-xl bg-white border-2 border-indigo-400 hover:bg-indigo-100 active:scale-95 text-indigo-900 font-extrabold text-sm flex items-center justify-center shrink-0 transition"
+                    >+</button>
+                  </div>
+                  <div class="col-span-6">
+                    <select
+                      id="field-servings-unit"
+                      aria-label="Jednostka ilości"
+                      class="w-full h-10 px-2.5 bg-white border-2 border-indigo-400 rounded-xl text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                    >
+                      <option value="porcji" selected>porcji</option>
+                      <option value="porcji obiadowych">porcji obiadowych</option>
+                      <option value="sztuk">sztuk (szt.)</option>
+                      <option value="kawałków">kawałków</option>
+                      <option value="bułek / placków">bułek / placków</option>
+                      <option value="słoików">słoików</option>
+                      <option value="szklanek">szklanek</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div id="ai-title-gen-status" class="hidden p-2.5 rounded-xl bg-indigo-600 text-white flex items-center gap-2 text-xs font-bold">
+                <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0"></div>
+                <span>Generowanie przepisu oraz wersji Thermomix TM6 (bez cukru)...</span>
               </div>
             </div>
 
@@ -256,7 +299,7 @@
                 <label for="field-category" class="block text-xs font-bold text-slate-700 mb-1">Kategoria</label>
                 <select
                   id="field-category"
-                  class="w-full px-2.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
                   <option value="Śniadania">Śniadania</option>
                   <option value="Obiady" selected>Obiady</option>
@@ -279,49 +322,10 @@
               </div>
             </div>
 
-            <div class="p-2.5 rounded-xl bg-violet-50/60 border-2 border-violet-400 space-y-1.5">
-              <label for="field-servings" class="flex items-center justify-between text-xs font-extrabold text-violet-800">
-                <span>Wydajność (ilość i jednostka) *</span>
-                <span class="text-[10px] font-bold text-violet-600">Pole dla AI</span>
-              </label>
-              <div class="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  id="btn-servings-dec"
-                  aria-label="Zmniejsz ilość"
-                  class="w-9 h-9 rounded-xl bg-white border border-violet-300 hover:bg-violet-100 active:scale-95 text-violet-800 font-extrabold text-base flex items-center justify-center shrink-0 transition"
-                >−</button>
-                <input
-                  type="number"
-                  id="field-servings"
-                  min="1"
-                  value="4"
-                  class="w-20 px-2 py-2 bg-white border border-violet-300 rounded-xl text-sm font-extrabold text-center text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-400"
-                />
-                <button
-                  type="button"
-                  id="btn-servings-inc"
-                  aria-label="Zwiększ ilość"
-                  class="w-9 h-9 rounded-xl bg-white border border-violet-300 hover:bg-violet-100 active:scale-95 text-violet-800 font-extrabold text-base flex items-center justify-center shrink-0 transition"
-                >+</button>
-                <select
-                  id="field-servings-unit"
-                  aria-label="Jednostka wydajności"
-                  class="flex-1 min-w-0 px-2.5 py-2 bg-white border border-violet-300 rounded-xl text-xs font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-400"
-                >
-                  <option value="porcji" selected>porcji (obiadowych)</option>
-                  <option value="sztuk">sztuk (np. pierogów, bułek)</option>
-                  <option value="kawałków">kawałków (np. ciasta, pizzy)</option>
-                  <option value="słoików">słoików / butelek</option>
-                  <option value="szklanek">szklanek / kubków</option>
-                </select>
-              </div>
-            </div>
-
             <div class="flex items-center justify-between pt-1 border-t border-slate-100">
               <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                 <input type="checkbox" id="chk-auto-scale-ingredients" checked class="w-4 h-4 rounded accent-emerald-600" />
-                <span class="text-[11px] font-bold text-slate-600">Automatycznie skaluj składniki (również w wersji alternatywnej)</span>
+                <span class="text-[11px] font-bold text-slate-600">Automatycznie skaluj składniki i wersję alternatywną</span>
               </label>
               <span id="scale-ratio-badge" class="hidden px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">×1.0</span>
             </div>
@@ -569,21 +573,21 @@
             <img id="detail-image" src="" alt="" class="w-full h-52 object-cover" />
           </div>
 
-          <!-- Przełącznik wersji przepisu: Oryginał / Thermomix TM6 + bez cukru -->
+          <!-- Przełącznik wersji przepisu: Oryginał / Thermomix TM6 (bez cukru) -->
           <div id="detail-variant-bar" class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/80">
             <button
               type="button"
               data-variant="original"
-              class="detail-variant-btn py-2 px-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold transition truncate"
+              class="detail-variant-btn py-2 px-2.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold transition truncate"
             >
               Oryginał
             </button>
             <button
               type="button"
               data-variant="thermomixSugarFree"
-              class="detail-variant-btn py-2 px-2.5 rounded-xl text-slate-600 hover:bg-white/70 text-xs font-bold transition truncate"
+              class="detail-variant-btn py-2 px-2.5 rounded-xl text-slate-600 hover:bg-white/70 text-[11px] font-bold transition truncate"
             >
-              Thermomix TM6 + bez cukru
+              Thermomix TM6 (bez cukru)
             </button>
           </div>
 
@@ -596,7 +600,7 @@
               </span>
               <span class="flex items-center gap-1">
                 <span class="material-symbols-rounded text-base text-emerald-600">group</span>
-                <span id="detail-servings">4 porcji</span>
+                <span id="detail-servings">4 porcje</span>
               </span>
             </div>
           </div>
@@ -729,7 +733,7 @@
       'Napoje'
     ];
 
-    const LOCAL_CACHE_KEY = 'moje_przepisy_cache_v1';
+    const LOCAL_CACHE_KEY = 'moja_kuchnia_recipes_cache_v1';
 
     let appPassword = '';
     let writePassword = '';
@@ -1128,7 +1132,7 @@
           <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-8 text-center space-y-2">
             <span class="material-symbols-rounded text-4xl text-slate-300">menu_book</span>
             <p class="text-sm font-extrabold text-slate-700">Brak przepisów do wyświetlenia</p>
-            <p class="text-xs text-slate-400">Dodaj nowy przepis ręcznie, wygeneruj go z AI lub zeskanuj ze zdjęcia.</p>
+            <p class="text-xs text-slate-400">Dodaj nowy przepis ręcznie lub zeskanuj go ze zdjęcia.</p>
           </div>
         `;
         return;
@@ -1177,61 +1181,58 @@
     }
 
     // =========================================================================
-    // WIDOK SZCZEGÓŁÓW PRZEPISU (ORYGINAŁ vs THERMOMIX TM6 + BEZ CUKRU)
+    // WIDOK SZCZEGÓŁÓW PRZEPISU
     // =========================================================================
     let activeDetailVariant = 'original';
 
-    function resolveCombinedAlternative(recipe) {
-      if (!recipe || !recipe.alternatives) return null;
-      const alts = recipe.alternatives;
-      return alts.thermomixSugarFree || alts.combined || alts.thermomix || alts.sugarFree || null;
+    function resolveCombinedAlternative(alts) {
+      if (!alts || typeof alts !== 'object') return null;
+      return alts.thermomixSugarFree || alts.thermomix || alts.sugarFree || null;
     }
 
     function getRecipeVariantData(recipe, variantKey) {
       if (!recipe) return null;
-      const unit = recipe.servingsUnit || 'porcji';
-      if (variantKey === 'thermomixSugarFree') {
-        const alt = resolveCombinedAlternative(recipe);
-        if (alt) {
-          return {
-            title: alt.title || `${recipe.title || ''} (Thermomix TM6 + bez cukru)`,
-            category: alt.category || recipe.category || 'Obiady',
-            prepTime: alt.prepTime || recipe.prepTime || 30,
-            servings: alt.servings || recipe.servings || 4,
-            servingsUnit: alt.servingsUnit || unit,
-            ingredients: Array.isArray(alt.ingredients) && alt.ingredients.length
-              ? alt.ingredients
-              : (recipe.ingredients || []),
-            steps: Array.isArray(alt.steps) && alt.steps.length
-              ? alt.steps
-              : (recipe.steps || [])
-          };
-        }
+      const alts = recipe.alternatives || {};
+      const combinedAlt = resolveCombinedAlternative(alts);
+      if (variantKey === 'thermomixSugarFree' && combinedAlt) {
+        return {
+          title: combinedAlt.title || `${recipe.title || ''} (Thermomix TM6 — bez cukru)`,
+          category: combinedAlt.category || recipe.category || 'Obiady',
+          prepTime: combinedAlt.prepTime || recipe.prepTime || 30,
+          servings: combinedAlt.servings || recipe.servings || 4,
+          servingsUnit: combinedAlt.servingsUnit || recipe.servingsUnit || 'porcji',
+          ingredients: Array.isArray(combinedAlt.ingredients) && combinedAlt.ingredients.length
+            ? combinedAlt.ingredients
+            : (recipe.ingredients || []),
+          steps: Array.isArray(combinedAlt.steps) && combinedAlt.steps.length
+            ? combinedAlt.steps
+            : (recipe.steps || [])
+        };
       }
       return {
         title: recipe.title || '',
         category: recipe.category || 'Obiady',
         prepTime: recipe.prepTime || 30,
         servings: recipe.servings || 4,
-        servingsUnit: unit,
+        servingsUnit: recipe.servingsUnit || 'porcji',
         ingredients: recipe.ingredients || [],
         steps: recipe.steps || []
       };
     }
 
     function updateVariantButtonsUI(recipe) {
-      const hasCombinedAlt = Boolean(resolveCombinedAlternative(recipe));
+      const hasCombinedAlt = Boolean(resolveCombinedAlternative(recipe && recipe.alternatives));
       document.querySelectorAll('.detail-variant-btn').forEach((btn) => {
         const v = btn.getAttribute('data-variant');
         const isActive = v === activeDetailVariant;
         const hasAlt = v === 'original' || hasCombinedAlt;
 
         if (isActive) {
-          btn.className = 'detail-variant-btn py-2 px-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-sm transition truncate';
+          btn.className = 'detail-variant-btn py-2 px-2.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold shadow-sm transition truncate';
         } else if (hasAlt) {
-          btn.className = 'detail-variant-btn py-2 px-2.5 rounded-xl bg-white text-slate-700 hover:bg-emerald-50 text-xs font-bold border border-slate-200 transition truncate';
+          btn.className = 'detail-variant-btn py-2 px-2.5 rounded-xl bg-white text-slate-700 hover:bg-emerald-50 text-[11px] font-bold border border-slate-200 transition truncate';
         } else {
-          btn.className = 'detail-variant-btn py-2 px-2.5 rounded-xl text-slate-400 text-xs font-semibold transition truncate opacity-60';
+          btn.className = 'detail-variant-btn py-2 px-2.5 rounded-xl text-slate-400 text-[11px] font-semibold transition truncate opacity-60';
         }
       });
     }
@@ -1243,7 +1244,7 @@
       document.getElementById('detail-category-badge').textContent = data.category;
       document.getElementById('detail-title').textContent = data.title;
       document.getElementById('detail-time').textContent = `${data.prepTime} min`;
-      document.getElementById('detail-servings').textContent = `${data.servings} ${data.servingsUnit || 'porcji'}`;
+      document.getElementById('detail-servings').textContent = `${data.servings} ${data.servingsUnit}`;
 
       const ingUl = document.getElementById('detail-ingredients');
       ingUl.innerHTML = '';
@@ -1454,42 +1455,7 @@
     }
 
     // =========================================================================
-    // NORMALIZACJA JEDNEJ WSPÓLNEJ ALTERNATYWY (THERMOMIX TM6 + ZAMIENNIK CUKRU)
-    // =========================================================================
-    function normalizeSingleAlternative(rawAlts) {
-      if (!rawAlts || typeof rawAlts !== 'object') return {};
-      const single =
-        rawAlts.thermomixSugarFree ||
-        rawAlts.combined ||
-        rawAlts.thermomix ||
-        rawAlts.thermomixTM6 ||
-        rawAlts.tm6 ||
-        rawAlts.sugarFree ||
-        rawAlts.sugar_free ||
-        rawAlts.bezCukru ||
-        null;
-      if (!single || typeof single !== 'object') return {};
-      return {
-        thermomixSugarFree: {
-          title: single.title || '',
-          category: single.category || '',
-          prepTime: Number(single.prepTime) || 0,
-          servings: Number(single.servings) || 0,
-          servingsUnit: single.servingsUnit || '',
-          ingredients: Array.isArray(single.ingredients) ? [...single.ingredients] : [],
-          steps: Array.isArray(single.steps) ? [...single.steps] : []
-        }
-      };
-    }
-
-    function setPendingAlternativesWithBase(altsObj) {
-      const normalized = normalizeSingleAlternative(altsObj);
-      window.__pendingRecipeAlternatives = JSON.parse(JSON.stringify(normalized));
-      window.__basePendingRecipeAlternatives = JSON.parse(JSON.stringify(normalized));
-    }
-
-    // =========================================================================
-    // SKALOWANIE SKŁADNIKÓW WEDŁUG LICZBY PORCJI (ORYGINAŁ + ALTERNATYWA W TLE)
+    // SKALOWANIE SKŁADNIKÓW WEDŁUG LICZBY PORCJI
     // =========================================================================
     let editorBaseServings = 4;
 
@@ -1537,24 +1503,39 @@
       );
     }
 
-    function scaleAlternativeInBackground(targetServings, ratio, unitStr) {
-      const baseAlts = window.__basePendingRecipeAlternatives;
-      if (!baseAlts || !baseAlts.thermomixSugarFree) return;
-
-      const baseAlt = baseAlts.thermomixSugarFree;
-      const altBaseServ = baseAlt.servings && baseAlt.servings > 0 ? baseAlt.servings : editorBaseServings;
-      const altRatio = altBaseServ > 0 ? targetServings / altBaseServ : ratio;
-
-      window.__pendingRecipeAlternatives = {
+    function normalizeCombinedAlternative(rawAlts) {
+      if (!rawAlts || typeof rawAlts !== 'object') return {};
+      const single =
+        rawAlts.thermomixSugarFree ||
+        rawAlts.thermomix_sugar_free ||
+        rawAlts.thermomix ||
+        rawAlts.thermomixTM6 ||
+        rawAlts.sugarFree;
+      if (!single || typeof single !== 'object') return {};
+      return {
         thermomixSugarFree: {
-          ...baseAlt,
-          servings: targetServings,
-          servingsUnit: unitStr || baseAlt.servingsUnit || 'porcji',
-          ingredients: Array.isArray(baseAlt.ingredients)
-            ? baseAlt.ingredients.map((line) => scaleIngredientLine(line, altRatio))
-            : []
+          title: single.title || '',
+          category: single.category || '',
+          prepTime: Number(single.prepTime) || 0,
+          servings: Number(single.servings) || 0,
+          servingsUnit: single.servingsUnit || '',
+          ingredients: Array.isArray(single.ingredients) ? [...single.ingredients] : [],
+          steps: Array.isArray(single.steps) ? [...single.steps] : []
         }
       };
+    }
+
+    function snapshotBaseAlternative() {
+      const current = window.__pendingRecipeAlternatives && window.__pendingRecipeAlternatives.thermomixSugarFree;
+      if (current) {
+        window.__baseRecipeAlternative = {
+          ...current,
+          ingredients: Array.isArray(current.ingredients) ? [...current.ingredients] : [],
+          steps: Array.isArray(current.steps) ? [...current.steps] : []
+        };
+      } else {
+        window.__baseRecipeAlternative = null;
+      }
     }
 
     function syncBaseIngredientsFromInputs() {
@@ -1563,9 +1544,7 @@
       document.querySelectorAll('#ingredients-list-editor input').forEach((inp) => {
         inp.dataset.baseText = inp.value;
       });
-      if (window.__pendingRecipeAlternatives && window.__pendingRecipeAlternatives.thermomixSugarFree) {
-        window.__basePendingRecipeAlternatives = JSON.parse(JSON.stringify(window.__pendingRecipeAlternatives));
-      }
+      snapshotBaseAlternative();
       const badge = document.getElementById('scale-ratio-badge');
       if (badge) {
         badge.textContent = '×1.0';
@@ -1577,15 +1556,15 @@
       const targetServings = parseInt(newServingsVal, 10);
       if (!Number.isFinite(targetServings) || targetServings < 1) return;
 
-      const unitStr = (document.getElementById('field-servings-unit') && document.getElementById('field-servings-unit').value) || 'porcji';
       const autoScaleChk = document.getElementById('chk-auto-scale-ingredients');
       const badge = document.getElementById('scale-ratio-badge');
+      const currentUnit = document.getElementById('field-servings-unit').value || 'porcji';
 
       if (!autoScaleChk || !autoScaleChk.checked) {
         editorBaseServings = targetServings;
         if (window.__pendingRecipeAlternatives && window.__pendingRecipeAlternatives.thermomixSugarFree) {
           window.__pendingRecipeAlternatives.thermomixSugarFree.servings = targetServings;
-          window.__pendingRecipeAlternatives.thermomixSugarFree.servingsUnit = unitStr;
+          window.__pendingRecipeAlternatives.thermomixSugarFree.servingsUnit = currentUnit;
         }
         syncBaseIngredientsFromInputs();
         return;
@@ -1606,8 +1585,18 @@
         }
       });
 
-      // Automatyczne skalowanie liczby porcji/sztuk oraz składników w wersji alternatywnej w tle
-      scaleAlternativeInBackground(targetServings, ratio, unitStr);
+      // Skalowanie w tle alternatywnego przepisu (Thermomix TM6 + zamiennik cukru)
+      if (window.__baseRecipeAlternative && window.__pendingRecipeAlternatives && window.__pendingRecipeAlternatives.thermomixSugarFree) {
+        const baseAlt = window.__baseRecipeAlternative;
+        const baseAltServings = Number(baseAlt.servings) > 0 ? Number(baseAlt.servings) : editorBaseServings;
+        const altRatio = targetServings / baseAltServings;
+        window.__pendingRecipeAlternatives.thermomixSugarFree = {
+          ...baseAlt,
+          servings: targetServings,
+          servingsUnit: currentUnit,
+          ingredients: (baseAlt.ingredients || []).map((line) => scaleIngredientLine(line, altRatio))
+        };
+      }
 
       if (badge) {
         if (Math.abs(ratio - 1) < 1e-6) {
@@ -1626,7 +1615,7 @@
       const titleInput = document.getElementById('field-title');
       const dishTitle = titleInput.value.trim();
       if (!dishTitle) {
-        showToast('Najpierw wpisz nazwę potrawy w podświetlonym polu powyżej.', true);
+        showToast('Najpierw wpisz nazwę potrawy w podświetlonym polu.', true);
         titleInput.focus();
         return;
       }
@@ -1672,8 +1661,9 @@
             if (!generated.title) generated.title = dishTitle;
             if (!generated.prepTime || Number(generated.prepTime) <= 0) generated.prepTime = 30;
             if (!generated.servings || Number(generated.servings) <= 0) generated.servings = desiredServings;
+            if (!generated.servingsUnit) generated.servingsUnit = desiredUnit;
 
-            setPendingAlternativesWithBase(generated.alternatives || {});
+            window.__pendingRecipeAlternatives = normalizeCombinedAlternative(generated.alternatives);
 
             const keepEditingId = editingRecipeId;
             const keepPhoto = editorPhotoDataUrl;
@@ -1683,6 +1673,7 @@
             document.getElementById('field-category').value = validCat;
             document.getElementById('field-prep-time').value = generated.prepTime;
             document.getElementById('field-servings').value = generated.servings;
+            setServingsUnitSelect(generated.servingsUnit || desiredUnit);
 
             const ingContainer = document.getElementById('ingredients-list-editor');
             ingContainer.innerHTML = '';
@@ -1708,7 +1699,7 @@
             }
 
             syncBaseIngredientsFromInputs();
-            showToast('Przepis oraz wersja Thermomix TM6 z zamiennikiem cukru wygenerowane!');
+            showToast('Przepis oraz wersja Thermomix TM6 (bez cukru) wygenerowane!');
           } catch (err) {
             showToast(err.message || 'Błąd generowania przepisu AI.', true);
           } finally {
@@ -1719,12 +1710,25 @@
       );
     }
 
+    function setServingsUnitSelect(unitVal) {
+      const sel = document.getElementById('field-servings-unit');
+      if (!sel) return;
+      const clean = (unitVal || 'porcji').trim();
+      const exists = Array.from(sel.options).some((opt) => opt.value === clean);
+      if (!exists && clean) {
+        const opt = document.createElement('option');
+        opt.value = clean;
+        opt.textContent = clean;
+        sel.appendChild(opt);
+      }
+      sel.value = clean || 'porcji';
+    }
+
     function openNewRecipeEditor(prefillData = null) {
       editingRecipeId = null;
       if (!prefillData) {
-        setPendingAlternativesWithBase({});
-      } else {
-        setPendingAlternativesWithBase(prefillData.alternatives || window.__pendingRecipeAlternatives || {});
+        window.__pendingRecipeAlternatives = {};
+        window.__baseRecipeAlternative = null;
       }
       document.getElementById('editor-title').textContent = prefillData
         ? 'Przepis rozpoznany ze zdjęcia'
@@ -1737,12 +1741,7 @@
       document.getElementById('field-category').value = validCat;
       document.getElementById('field-prep-time').value = (prefillData && prefillData.prepTime) || 30;
       document.getElementById('field-servings').value = (prefillData && prefillData.servings) || 4;
-      const unitSelect = document.getElementById('field-servings-unit');
-      if (unitSelect) {
-        const preUnit = prefillData && prefillData.servingsUnit;
-        const hasOption = Array.from(unitSelect.options).some((opt) => opt.value === preUnit);
-        unitSelect.value = hasOption ? preUnit : 'porcji';
-      }
+      setServingsUnitSelect((prefillData && prefillData.servingsUnit) || 'porcji');
 
       editorPhotoDataUrl = (prefillData && prefillData.image) || '';
       updateEditorPhotoUI();
@@ -1777,19 +1776,14 @@
 
       closeRecipeDetail();
       editingRecipeId = recipe.id;
-      setPendingAlternativesWithBase(recipe.alternatives || {});
+      window.__pendingRecipeAlternatives = normalizeCombinedAlternative(recipe.alternatives);
       document.getElementById('editor-title').textContent = 'Edytuj przepis';
 
       document.getElementById('field-title').value = recipe.title || '';
       document.getElementById('field-category').value = recipe.category || 'Obiady';
       document.getElementById('field-prep-time').value = recipe.prepTime || 30;
       document.getElementById('field-servings').value = recipe.servings || 4;
-      const unitSelect = document.getElementById('field-servings-unit');
-      if (unitSelect) {
-        const recUnit = recipe.servingsUnit || 'porcji';
-        const hasOption = Array.from(unitSelect.options).some((opt) => opt.value === recUnit);
-        unitSelect.value = hasOption ? recUnit : 'porcji';
-      }
+      setServingsUnitSelect(recipe.servingsUnit || 'porcji');
 
       editorPhotoDataUrl = recipe.image || '';
       updateEditorPhotoUI();
@@ -1957,11 +1951,11 @@
             if (scanMode === 'dish') {
               recognized.image = `data:${scanImageMime};base64,${scanImageBase64}`;
             }
-            setPendingAlternativesWithBase(recognized.alternatives || {});
+            window.__pendingRecipeAlternatives = normalizeCombinedAlternative(recognized.alternatives);
 
             resetScannerImage();
             openNewRecipeEditor(recognized);
-            showToast('Przepis oraz wersja Thermomix TM6 z zamiennikiem cukru gotowe — sprawdź i zapisz.');
+            showToast('Przepis oraz wersja Thermomix TM6 (bez cukru) gotowe — sprawdź i zapisz.');
           } catch (err) {
             errBox.textContent = err.message || 'Błąd analizy zdjęcia.';
             errBox.classList.remove('hidden');
@@ -2110,7 +2104,13 @@
       });
 
       document.getElementById('field-servings-unit').addEventListener('change', () => {
-        applyServingsScaling(servingsInput.value);
+        const unitVal = document.getElementById('field-servings-unit').value || 'porcji';
+        if (window.__pendingRecipeAlternatives && window.__pendingRecipeAlternatives.thermomixSugarFree) {
+          window.__pendingRecipeAlternatives.thermomixSugarFree.servingsUnit = unitVal;
+        }
+        if (window.__baseRecipeAlternative) {
+          window.__baseRecipeAlternative.servingsUnit = unitVal;
+        }
       });
 
       document.getElementById('chk-auto-scale-ingredients').addEventListener('change', () => {
@@ -2185,6 +2185,10 @@
 
             try {
               const altsToSave = window.__pendingRecipeAlternatives || {};
+              if (altsToSave.thermomixSugarFree) {
+                altsToSave.thermomixSugarFree.servings = servings;
+                altsToSave.thermomixSugarFree.servingsUnit = servingsUnit;
+              }
               const nextRecipes = [...recipes];
               if (editingRecipeId) {
                 const idx = nextRecipes.findIndex((r) => r.id === editingRecipeId);
@@ -2218,7 +2222,8 @@
                   createdAt: new Date().toISOString()
                 });
               }
-              setPendingAlternativesWithBase({});
+              window.__pendingRecipeAlternatives = {};
+              window.__baseRecipeAlternative = null;
 
               await saveRecipesToCloud(nextRecipes);
               editingRecipeId = null;
