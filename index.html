@@ -66,17 +66,23 @@
       }
     }
     .drag-item {
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
     }
     .drag-item.dragging {
-      opacity: 0.92;
+      opacity: 0.94;
       background-color: #ecfdf5;
-      box-shadow: 0 10px 25px -5px rgba(5, 150, 105, 0.25);
+      border-color: #10b981;
+      box-shadow: 0 12px 24px -6px rgba(5, 150, 105, 0.3);
       z-index: 30;
+    }
+    .drag-item.drag-over-top {
+      border-top: 3px solid #059669;
     }
     .drag-handle {
       touch-action: none;
       cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .drag-handle:active {
       cursor: grabbing;
@@ -249,18 +255,16 @@
                   type="number"
                   id="field-prep-time"
                   min="1"
-                  max="1440"
                   value="30"
                   class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
               <div>
-                <label for="field-servings" class="block text-xs font-bold text-slate-700 mb-1">Porcje</label>
+                <label for="field-servings" class="block text-xs font-bold text-slate-700 mb-1">Porcje (bez limitu)</label>
                 <input
                   type="number"
                   id="field-servings"
                   min="1"
-                  max="50"
                   value="4"
                   class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
@@ -272,8 +276,8 @@
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-xs font-extrabold text-slate-800">Składniki *</h3>
-                <p class="text-[10px] text-slate-400">Chwyć uchwyt po lewej, aby zmienić kolejność</p>
+                <h3 class="text-xs font-extrabold text-slate-800">Składniki (wersja podstawowa) *</h3>
+                <p class="text-[10px] text-slate-400">Chwyć uchwyt po lewej, aby przenieść pozycję</p>
               </div>
               <button
                 type="button"
@@ -293,8 +297,8 @@
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-xs font-extrabold text-slate-800">Kroki przygotowania *</h3>
-                <p class="text-[10px] text-slate-400">Przeciągnij krok, aby zmienić jego numer</p>
+                <h3 class="text-xs font-extrabold text-slate-800">Kroki przygotowania (wersja podstawowa) *</h3>
+                <p class="text-[10px] text-slate-400">Przeciągnij uchwyt, aby zmienić kolejność kroków</p>
               </div>
               <button
                 type="button"
@@ -307,6 +311,59 @@
             </div>
             <div id="steps-list-editor" class="space-y-2">
               <!-- Dynamiczne wiersze kroków -->
+            </div>
+          </div>
+
+          <!-- Wersja alternatywna: bez cukru + Thermomix TM6 (opcjonalna / generowana ze zdjęcia) -->
+          <div class="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200/90 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-extrabold text-amber-950">Alternatywa: bez cukru + Thermomix TM6</h3>
+                <p class="text-[10px] text-amber-800/80">Uzupełniana automatycznie ze zdjęcia lub opcjonalnie ręcznie</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-950 text-[10px] font-extrabold">Bez cukru • TM6</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="field-alt-title" class="block text-[11px] font-bold text-amber-950 mb-1">Nazwa alternatywy</label>
+                <input
+                  type="text"
+                  id="field-alt-title"
+                  placeholder="np. Wersja bez cukru (Thermomix TM6)"
+                  class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+              <div>
+                <label for="field-alt-time" class="block text-[11px] font-bold text-amber-950 mb-1">Czas TM6 (min)</label>
+                <input
+                  type="number"
+                  id="field-alt-time"
+                  min="1"
+                  placeholder="np. 25"
+                  class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="field-alt-ingredients" class="block text-[11px] font-bold text-amber-950 mb-1">Składniki bez cukru (każdy w nowej linii)</label>
+              <textarea
+                id="field-alt-ingredients"
+                rows="3"
+                placeholder="np. 200 g erytrytolu zamiast cukru&#10;300 g mąki orkiszowej..."
+                class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              ></textarea>
+            </div>
+
+            <div>
+              <label for="field-alt-steps" class="block text-[11px] font-bold text-amber-950 mb-1">Kroki przygotowania w Thermomix TM6 (każdy w nowej linii)</label>
+              <textarea
+                id="field-alt-steps"
+                rows="4"
+                placeholder="np. 1. Wrzuć składniki do naczynia miksującego, rozdrobnij 5 s / obr. 5...&#10;2. Gotuj Varoma / 15 min / obr. 1..."
+                class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              ></textarea>
             </div>
           </div>
 
@@ -325,7 +382,7 @@
       <section id="view-scanner" class="hidden p-4 space-y-4">
         <div>
           <h2 class="text-lg font-extrabold text-slate-800">Dodawanie przepisu ze zdjęcia</h2>
-          <p class="text-xs text-slate-500">Wybierz tryb analizy i prześlij zdjęcie z aparatu lub galerii</p>
+          <p class="text-xs text-slate-500">AI oszacuje brakujący czas i porcje oraz przygotuje wersję bez cukru (Thermomix TM6)</p>
         </div>
 
         <!-- Wybór trybu A lub B -->
@@ -400,7 +457,7 @@
               <input
                 type="text"
                 id="input-scan-hint"
-                placeholder="np. wersja bezglutenowa, bez cukru, na 4 porcje..."
+                placeholder="np. ile porcji, ulubiony zamiennik cukru..."
                 class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
@@ -411,14 +468,14 @@
               class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition"
             >
               <span class="material-symbols-rounded text-xl">auto_awesome</span>
-              <span id="label-run-scan">Rozpoznaj przepis ze zdjęcia</span>
+              <span id="label-run-scan">Odczytaj przepis ze zdjęcia</span>
             </button>
           </div>
 
           <!-- Status analizy -->
           <div id="scan-loading-box" class="hidden py-4 text-center space-y-2">
             <div class="w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-            <p class="text-xs font-bold text-emerald-700">Trwa analiza zdjęcia i tworzenie przepisu...</p>
+            <p class="text-xs font-bold text-emerald-700">Trwa analiza zdjęcia, szacowanie danych oraz wariantu bez cukru (TM6)...</p>
           </div>
 
           <div id="scan-error-box" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700"></div>
@@ -473,7 +530,7 @@
       </button>
     </nav>
 
-    <!-- MODAL SZCZEGÓŁÓW PRZEPISU -->
+    <!-- MODAL SZCZEGÓŁÓW PRZEPISU Z PRZEŁĄCZNIKIEM ORYGINAŁ / BEZ CUKRU + THERMOMIX TM6 -->
     <div id="modal-recipe-detail" class="hidden fixed sm:absolute inset-0 z-40 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center">
       <div class="bg-white w-full h-[92dvh] sm:h-[92%] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
         <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0">
@@ -510,6 +567,22 @@
             <img id="detail-image" src="" alt="" class="w-full h-52 object-cover" />
           </div>
 
+          <!-- Przełącznik jednym przyciskiem: Oryginał <-> Alternatywa (Bez cukru + Thermomix TM6) -->
+          <div id="detail-variant-bar" class="hidden bg-slate-100 p-2 rounded-2xl border border-slate-200/90 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p id="detail-variant-label" class="text-[11px] font-extrabold text-slate-800 truncate">Wersja: Oryginał</p>
+              <p id="detail-variant-sub" class="text-[10px] text-slate-500 truncate">Składniki i kroki standardowe</p>
+            </div>
+            <button
+              type="button"
+              id="btn-toggle-variant"
+              class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm shrink-0 transition"
+            >
+              <span class="material-symbols-rounded text-base">swap_horiz</span>
+              <span id="btn-toggle-variant-text">Bez cukru + TM6</span>
+            </button>
+          </div>
+
           <div>
             <h2 id="detail-title" class="text-xl font-extrabold text-slate-900 leading-snug"></h2>
             <div class="flex items-center gap-4 mt-2 text-xs font-bold text-slate-500">
@@ -526,13 +599,13 @@
 
           <!-- Składniki do odhaczania -->
           <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Składniki (dotknij, aby odhaczyć)</h3>
+            <h3 id="detail-ingredients-heading" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Składniki (dotknij, aby odhaczyć)</h3>
             <ul id="detail-ingredients" class="space-y-2"></ul>
           </div>
 
           <!-- Kroki przygotowania -->
           <div class="space-y-2.5 pb-6">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Sposób przygotowania</h3>
+            <h3 id="detail-steps-heading" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Sposób przygotowania</h3>
             <ol id="detail-steps" class="space-y-2.5"></ol>
           </div>
         </div>
@@ -666,6 +739,7 @@
     let scanImageBase64 = '';
     let scanImageMime = 'image/jpeg';
     let activeDetailRecipeId = null;
+    let activeDetailVariant = 'original'; // 'original' | 'alternative'
     let pendingWriteCallback = null;
 
     // =========================================================================
@@ -1041,7 +1115,11 @@
         if (!q) return true;
         const titleMatch = (r.title || '').toLowerCase().includes(q);
         const ingMatch = Array.isArray(r.ingredients) && r.ingredients.some((i) => i.toLowerCase().includes(q));
-        return titleMatch || ingMatch;
+        const altIngMatch =
+          r.alternative &&
+          Array.isArray(r.alternative.ingredients) &&
+          r.alternative.ingredients.some((i) => i.toLowerCase().includes(q));
+        return titleMatch || ingMatch || altIngMatch;
       });
 
       heading.textContent = `${selectedCategory === 'Wszystkie' ? 'Wszystkie przepisy' : selectedCategory} (${filtered.length})`;
@@ -1070,14 +1148,20 @@
              </div>`;
 
         const ingCount = Array.isArray(recipe.ingredients) ? recipe.ingredients.length : 0;
+        const hasAltBadge = hasAlternativeVariant(recipe)
+          ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9px] font-extrabold">Bez cukru • TM6</span>`
+          : '';
 
         card.innerHTML = `
           ${thumbHtml}
           <div class="p-3 flex-1 min-w-0 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-1">
-                <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">${escapeHtml(recipe.category || 'Obiady')}</span>
-                <span class="text-[11px] font-bold text-slate-400">${recipe.prepTime || 30} min</span>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">${escapeHtml(recipe.category || 'Obiady')}</span>
+                  ${hasAltBadge}
+                </div>
+                <span class="text-[11px] font-bold text-slate-400 shrink-0">${recipe.prepTime || 30} min</span>
               </div>
               <h3 class="text-sm font-extrabold text-slate-900 mt-1 line-clamp-2 leading-snug">${escapeHtml(recipe.title || 'Bez nazwy')}</h3>
             </div>
@@ -1100,31 +1184,63 @@
     }
 
     // =========================================================================
-    // WIDOK SZCZEGÓŁÓW PRZEPISU
+    // WIDOK SZCZEGÓŁÓW PRZEPISU + PRZEŁĄCZNIK ORYGINAŁ / ALTERNATYWA
     // =========================================================================
-    function openRecipeDetail(recipeId) {
-      const recipe = recipes.find((r) => r.id === recipeId);
-      if (!recipe) return;
+    function hasAlternativeVariant(recipe) {
+      if (!recipe || !recipe.alternative) return false;
+      const altIngs = Array.isArray(recipe.alternative.ingredients) ? recipe.alternative.ingredients : [];
+      const altSteps = Array.isArray(recipe.alternative.steps) ? recipe.alternative.steps : [];
+      return altIngs.length > 0 || altSteps.length > 0;
+    }
 
-      activeDetailRecipeId = recipeId;
+    function renderRecipeDetailContent(recipe, variant) {
+      const useAlt = variant === 'alternative' && hasAlternativeVariant(recipe);
+      const alt = recipe.alternative || {};
+
       document.getElementById('detail-category-badge').textContent = recipe.category || 'Obiady';
-      document.getElementById('detail-title').textContent = recipe.title || '';
-      document.getElementById('detail-time').textContent = `${recipe.prepTime || 30} min`;
-      document.getElementById('detail-servings').textContent = `${recipe.servings || 4} porcji`;
+      document.getElementById('detail-title').textContent = useAlt
+        ? (alt.title || `${recipe.title || 'Przepis'} — bez cukru (Thermomix TM6)`)
+        : (recipe.title || '');
 
-      const imgWrap = document.getElementById('detail-image-wrap');
-      const imgEl = document.getElementById('detail-image');
-      if (recipe.image) {
-        imgEl.src = recipe.image;
-        imgWrap.classList.remove('hidden');
+      const timeVal = useAlt && alt.prepTime ? alt.prepTime : (recipe.prepTime || 30);
+      const servVal = recipe.servings || 4;
+      document.getElementById('detail-time').textContent = `${timeVal} min`;
+      document.getElementById('detail-servings').textContent = `${servVal} ${servVal === 1 ? 'porcja' : 'porcji'}`;
+
+      const variantBar = document.getElementById('detail-variant-bar');
+      if (hasAlternativeVariant(recipe)) {
+        variantBar.classList.remove('hidden');
+        const varLabel = document.getElementById('detail-variant-label');
+        const varSub = document.getElementById('detail-variant-sub');
+        const varBtnText = document.getElementById('btn-toggle-variant-text');
+
+        if (useAlt) {
+          varLabel.textContent = 'Wersja: Bez cukru • Thermomix TM6';
+          varSub.textContent = 'Składniki bez cukru i kroki na Thermomix TM6';
+          varBtnText.textContent = 'Pokaż oryginał';
+        } else {
+          varLabel.textContent = 'Wersja: Oryginał';
+          varSub.textContent = 'Przepis podstawowy wraz ze składnikami';
+          varBtnText.textContent = 'Bez cukru + TM6';
+        }
       } else {
-        imgEl.src = '';
-        imgWrap.classList.add('hidden');
+        variantBar.classList.add('hidden');
       }
+
+      const activeIngredients = useAlt ? (alt.ingredients || []) : (recipe.ingredients || []);
+      const activeSteps = useAlt ? (alt.steps || []) : (recipe.steps || []);
+
+      document.getElementById('detail-ingredients-heading').textContent = useAlt
+        ? 'Składniki — wersja bez cukru (dotknij, aby odhaczyć)'
+        : 'Składniki (dotknij, aby odhaczyć)';
+
+      document.getElementById('detail-steps-heading').textContent = useAlt
+        ? 'Sposób przygotowania — Thermomix TM6'
+        : 'Sposób przygotowania';
 
       const ingUl = document.getElementById('detail-ingredients');
       ingUl.innerHTML = '';
-      (recipe.ingredients || []).forEach((item) => {
+      activeIngredients.forEach((item) => {
         const li = document.createElement('li');
         li.className = 'flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer select-none py-1';
         li.innerHTML = `
@@ -1144,26 +1260,55 @@
 
       const stepsOl = document.getElementById('detail-steps');
       stepsOl.innerHTML = '';
-      (recipe.steps || []).forEach((stepText, idx) => {
+      activeSteps.forEach((stepText, idx) => {
         const li = document.createElement('li');
         li.className = 'bg-white border border-slate-200/80 rounded-2xl p-3 flex gap-3 items-start text-xs leading-relaxed text-slate-700';
         li.innerHTML = `
-          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+          <span class="w-6 h-6 rounded-full ${useAlt ? 'bg-amber-500' : 'bg-emerald-600'} text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
           <p class="font-medium">${escapeHtml(stepText)}</p>
         `;
         stepsOl.appendChild(li);
       });
+    }
 
+    function openRecipeDetail(recipeId) {
+      const recipe = recipes.find((r) => r.id === recipeId);
+      if (!recipe) return;
+
+      activeDetailRecipeId = recipeId;
+      activeDetailVariant = 'original';
+
+      const imgWrap = document.getElementById('detail-image-wrap');
+      const imgEl = document.getElementById('detail-image');
+      if (recipe.image) {
+        imgEl.src = recipe.image;
+        imgWrap.classList.remove('hidden');
+      } else {
+        imgEl.src = '';
+        imgWrap.classList.add('hidden');
+      }
+
+      renderRecipeDetailContent(recipe, activeDetailVariant);
       document.getElementById('modal-recipe-detail').classList.remove('hidden');
+    }
+
+    function toggleDetailVariant() {
+      if (!activeDetailRecipeId) return;
+      const recipe = recipes.find((r) => r.id === activeDetailRecipeId);
+      if (!recipe || !hasAlternativeVariant(recipe)) return;
+
+      activeDetailVariant = activeDetailVariant === 'original' ? 'alternative' : 'original';
+      renderRecipeDetailContent(recipe, activeDetailVariant);
     }
 
     function closeRecipeDetail() {
       activeDetailRecipeId = null;
+      activeDetailVariant = 'original';
       document.getElementById('modal-recipe-detail').classList.add('hidden');
     }
 
     // =========================================================================
-    // EDYTOR PRZEPISU + DRAG & MOVE DLA SKŁADNIKÓW I KROKÓW
+    // EDYTOR PRZEPISU + NAPRAWIONY DRAG & MOVE DLA SKŁADNIKÓW I KROKÓW
     // =========================================================================
     function createDraggableRow(type, value = '', index = 0) {
       const row = document.createElement('div');
@@ -1227,60 +1372,131 @@
       });
     }
 
+    function clearDragIndicators(container) {
+      Array.from(container.children).forEach((el) => {
+        el.classList.remove('drag-over-top');
+      });
+    }
+
+    function repositionRowByClientY(container, draggedRow, clientY, type) {
+      const siblings = Array.from(container.children).filter((child) => child !== draggedRow);
+      clearDragIndicators(container);
+
+      let targetBefore = null;
+      for (const sib of siblings) {
+        const rect = sib.getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        if (clientY < midY) {
+          targetBefore = sib;
+          break;
+        }
+      }
+
+      if (targetBefore) {
+        if (targetBefore.previousElementSibling !== draggedRow) {
+          container.insertBefore(draggedRow, targetBefore);
+        }
+        targetBefore.classList.add('drag-over-top');
+      } else {
+        if (container.lastElementChild !== draggedRow) {
+          container.appendChild(draggedRow);
+        }
+      }
+
+      if (type === 'step') {
+        refreshStepNumbers();
+      }
+    }
+
     function attachRowDragAndMove(row, type) {
-      // 1. Obsługa HTML5 Drag & Drop (desktop)
+      // 1. HTML5 Drag & Drop (mysz / desktop) — aktywowane na całym wierszu poza polami tekstowymi
       row.addEventListener('dragstart', (e) => {
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
+          e.preventDefault();
+          return;
+        }
+        window.__activeDragRow = row;
+        window.__activeDragType = type;
         row.classList.add('dragging');
         if (e.dataTransfer) {
           e.dataTransfer.effectAllowed = 'move';
-          e.dataTransfer.setData('text/plain', '');
+          e.dataTransfer.setData('text/plain', type);
         }
       });
 
       row.addEventListener('dragend', () => {
+        const container = row.parentElement;
+        if (container) clearDragIndicators(container);
         row.classList.remove('dragging');
+        window.__activeDragRow = null;
+        window.__activeDragType = null;
         if (type === 'step') refreshStepNumbers();
       });
 
-      // 2. Obsługa dotyku / rysika (Android Pointer Events na uchwycie)
+      // 2. Przenoszenie dotykowe na telefonach z Androidem (touchstart / touchmove / touchend)
       const handle = row.querySelector('.drag-handle');
       if (handle) {
-        handle.addEventListener('pointerdown', (e) => {
-          if (e.pointerType === 'mouse') return; // mysz obsługuje HTML5 DnD
-          e.preventDefault();
-          const container = row.parentElement;
-          if (!container) return;
+        let touchDragging = false;
 
-          row.classList.add('dragging');
-          handle.setPointerCapture(e.pointerId);
+        handle.addEventListener(
+          'touchstart',
+          (e) => {
+            if (!e.touches || e.touches.length === 0) return;
+            const container = row.parentElement;
+            if (!container) return;
+            e.preventDefault();
+            e.stopPropagation();
 
-          const onPointerMove = (moveEvt) => {
-            const clientY = moveEvt.clientY;
-            const siblings = Array.from(container.children).filter((child) => child !== row);
-            for (const sib of siblings) {
-              const rect = sib.getBoundingClientRect();
-              const midY = rect.top + rect.height / 2;
-              if (clientY < midY) {
-                container.insertBefore(row, sib);
-                break;
-              } else if (sib === siblings[siblings.length - 1] && clientY >= midY) {
-                container.appendChild(row);
+            touchDragging = true;
+            window.__activeDragRow = row;
+            window.__activeDragType = type;
+            row.classList.add('dragging');
+          },
+          { passive: false }
+        );
+
+        handle.addEventListener(
+          'touchmove',
+          (e) => {
+            if (!touchDragging || !e.touches || e.touches.length === 0) return;
+            const container = row.parentElement;
+            if (!container) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const touchY = e.touches[0].clientY;
+
+            // Automatyczne przewijanie głównego kontenera, gdy palec zbliża się do krawędzi ekranu
+            const scrollArea = document.getElementById('main-scroll');
+            if (scrollArea) {
+              const scrollRect = scrollArea.getBoundingClientRect();
+              if (touchY < scrollRect.top + 56) {
+                scrollArea.scrollTop -= 10;
+              } else if (touchY > scrollRect.bottom - 56) {
+                scrollArea.scrollTop += 10;
               }
             }
-          };
 
-          const onPointerUp = () => {
-            row.classList.remove('dragging');
-            handle.removeEventListener('pointermove', onPointerMove);
-            handle.removeEventListener('pointerup', onPointerUp);
-            handle.removeEventListener('pointercancel', onPointerUp);
-            if (type === 'step') refreshStepNumbers();
-          };
+            repositionRowByClientY(container, row, touchY, type);
+          },
+          { passive: false }
+        );
 
-          handle.addEventListener('pointermove', onPointerMove);
-          handle.addEventListener('pointerup', onPointerUp);
-          handle.addEventListener('pointercancel', onPointerUp);
-        });
+        const finishTouchDrag = (e) => {
+          if (!touchDragging) return;
+          if (e) e.preventDefault();
+          touchDragging = false;
+          const container = row.parentElement;
+          if (container) clearDragIndicators(container);
+          row.classList.remove('dragging');
+          window.__activeDragRow = null;
+          window.__activeDragType = null;
+          if (type === 'step') refreshStepNumbers();
+        };
+
+        handle.addEventListener('touchend', finishTouchDrag, { passive: false });
+        handle.addEventListener('touchcancel', finishTouchDrag, { passive: false });
       }
     }
 
@@ -1288,22 +1504,28 @@
       const container = document.getElementById(containerId);
       container.addEventListener('dragover', (e) => {
         e.preventDefault();
-        const draggingEl = container.querySelector('.dragging');
-        if (!draggingEl) return;
+        const draggingEl = container.querySelector('.dragging') || window.__activeDragRow;
+        if (!draggingEl || draggingEl.parentElement !== container) return;
+        repositionRowByClientY(container, draggingEl, e.clientY, type);
+      });
 
-        const siblings = Array.from(container.children).filter((c) => c !== draggingEl);
-        const nextSibling = siblings.find((sib) => {
-          const rect = sib.getBoundingClientRect();
-          return e.clientY <= rect.top + rect.height / 2;
-        });
-
-        if (nextSibling) {
-          container.insertBefore(draggingEl, nextSibling);
-        } else {
-          container.appendChild(draggingEl);
-        }
+      container.addEventListener('drop', (e) => {
+        e.preventDefault();
+        clearDragIndicators(container);
         if (type === 'step') refreshStepNumbers();
       });
+    }
+
+    function fillAlternativeEditorFields(recipeOrPrefill) {
+      const alt = (recipeOrPrefill && recipeOrPrefill.alternative) || {};
+      document.getElementById('field-alt-title').value = alt.title || '';
+      document.getElementById('field-alt-time').value = alt.prepTime || '';
+      document.getElementById('field-alt-ingredients').value = Array.isArray(alt.ingredients)
+        ? alt.ingredients.join('\n')
+        : '';
+      document.getElementById('field-alt-steps').value = Array.isArray(alt.steps)
+        ? alt.steps.join('\n')
+        : '';
     }
 
     function openNewRecipeEditor(prefillData = null) {
@@ -1343,6 +1565,7 @@
         stepsContainer.appendChild(createDraggableRow('step', st, idx));
       });
 
+      fillAlternativeEditorFields(prefillData);
       switchView('editor');
     }
 
@@ -1374,6 +1597,7 @@
         stepsContainer.appendChild(createDraggableRow('step', st, idx));
       });
 
+      fillAlternativeEditorFields(recipe);
       switchView('editor');
     }
 
@@ -1497,7 +1721,9 @@
               mode: scanMode,
               mimeType: scanImageMime,
               imageBase64: scanImageBase64,
-              extraHint: hint
+              extraHint: hint,
+              requireSugarFreeAndTm6: true,
+              estimateMissingTimeAndServings: true
             });
 
             if (res && res.authError) {
@@ -1512,13 +1738,19 @@
             }
 
             const recognized = res.recipe;
+            if (!recognized.prepTime || Number(recognized.prepTime) <= 0) {
+              recognized.prepTime = 30;
+            }
+            if (!recognized.servings || Number(recognized.servings) <= 0) {
+              recognized.servings = 4;
+            }
             if (scanMode === 'dish') {
               recognized.image = `data:${scanImageMime};base64,${scanImageBase64}`;
             }
 
             resetScannerImage();
             openNewRecipeEditor(recognized);
-            showToast('Przepis został rozpoznany — sprawdź i zapisz.');
+            showToast('Przepis oraz wariant bez cukru (TM6) zostały przygotowane.');
           } catch (err) {
             errBox.textContent = err.message || 'Błąd analizy zdjęcia.';
             errBox.classList.remove('hidden');
@@ -1678,8 +1910,8 @@
 
         const title = document.getElementById('field-title').value.trim();
         const category = document.getElementById('field-category').value;
-        const prepTime = parseInt(document.getElementById('field-prep-time').value, 10) || 30;
-        const servings = parseInt(document.getElementById('field-servings').value, 10) || 4;
+        const prepTime = Math.max(1, parseInt(document.getElementById('field-prep-time').value, 10) || 30);
+        const servings = Math.max(1, parseInt(document.getElementById('field-servings').value, 10) || 4);
 
         const ingredients = Array.from(
           document.querySelectorAll('#ingredients-list-editor input')
@@ -1692,6 +1924,30 @@
         )
           .map((ta) => ta.value.trim())
           .filter(Boolean);
+
+        const altTitle = document.getElementById('field-alt-title').value.trim();
+        const altTimeRaw = parseInt(document.getElementById('field-alt-time').value, 10);
+        const altTime = !isNaN(altTimeRaw) && altTimeRaw > 0 ? altTimeRaw : prepTime;
+        const altIngredients = document
+          .getElementById('field-alt-ingredients')
+          .value.split('\n')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const altSteps = document
+          .getElementById('field-alt-steps')
+          .value.split('\n')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        const alternativeObj =
+          altIngredients.length > 0 || altSteps.length > 0 || altTitle
+            ? {
+                title: altTitle || `${title} — bez cukru (Thermomix TM6)`,
+                prepTime: altTime,
+                ingredients: altIngredients,
+                steps: altSteps
+              }
+            : null;
 
         if (!title || ingredients.length === 0 || steps.length === 0) {
           showToast('Uzupełnij nazwę, składniki oraz kroki przygotowania.', true);
@@ -1720,6 +1976,7 @@
                     image: editorPhotoDataUrl,
                     ingredients,
                     steps,
+                    alternative: alternativeObj,
                     updatedAt: new Date().toISOString()
                   };
                 }
@@ -1733,6 +1990,7 @@
                   image: editorPhotoDataUrl,
                   ingredients,
                   steps,
+                  alternative: alternativeObj,
                   createdAt: new Date().toISOString()
                 });
               }
@@ -1751,7 +2009,8 @@
         );
       });
 
-      // Szczegóły przepisu — edycja i usuwanie
+      // Szczegóły przepisu — przełącznik wariantu, edycja i usuwanie
+      document.getElementById('btn-toggle-variant').addEventListener('click', toggleDetailVariant);
       document.getElementById('btn-detail-close').addEventListener('click', closeRecipeDetail);
       document.getElementById('btn-detail-edit').addEventListener('click', () => {
         if (!activeDetailRecipeId) return;
