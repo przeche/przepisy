@@ -247,7 +247,7 @@
               </div>
 
               <div>
-                <label for="field-servings" class="block text-xs font-extrabold text-indigo-950 mb-1">Ilość i jednostka (np. porcje obiadowe, sztuki) *</label>
+                <label for="field-servings" class="block text-xs font-extrabold text-indigo-950 mb-1">Ilość i jednostka (porcje, sztuki, mililitry) *</label>
                 <div class="grid grid-cols-12 gap-1.5">
                   <div class="col-span-6 flex items-center gap-1">
                     <button
@@ -276,13 +276,9 @@
                       aria-label="Jednostka ilości"
                       class="w-full h-10 px-2.5 bg-white border-2 border-indigo-400 rounded-xl text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
                     >
-                      <option value="porcji" selected>porcji</option>
-                      <option value="porcji obiadowych">porcji obiadowych</option>
-                      <option value="sztuk">sztuk (szt.)</option>
-                      <option value="kawałków">kawałków</option>
-                      <option value="bułek / placków">bułek / placków</option>
-                      <option value="słoików">słoików</option>
-                      <option value="szklanek">szklanek</option>
+                      <option value="porcji" selected>porcje</option>
+                      <option value="sztuk">sztuki</option>
+                      <option value="mililitrów">mililitry</option>
                     </select>
                   </div>
                 </div>
@@ -337,6 +333,15 @@
             </div>
           </div>
 
+          <button
+            type="submit"
+            id="btn-submit-recipe"
+            class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition"
+          >
+            <span class="material-symbols-rounded text-xl">save</span>
+            <span>Zapisz przepis na Dysku Google</span>
+          </button>
+
           <!-- Składniki (z obsługą Drag & Move) -->
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between">
@@ -379,14 +384,6 @@
             </div>
           </div>
 
-          <button
-            type="submit"
-            id="btn-submit-recipe"
-            class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition"
-          >
-            <span class="material-symbols-rounded text-xl">save</span>
-            <span>Zapisz przepis na Dysku Google</span>
-          </button>
         </form>
       </section>
 
@@ -1502,13 +1499,9 @@
     // SKALOWANIE SKŁADNIKÓW WEDŁUG LICZBY I PRZELICZNIKA JEDNOSTEK (AI RATIO)
     // =========================================================================
     const DEFAULT_UNIT_CONVERSIONS = {
-      'sztuk': 1,
-      'kawałków': 1,
-      'bułek / placków': 1,
       'porcji': 1,
-      'porcji obiadowych': 1,
-      'szklanek': 1,
-      'słoików': 1
+      'sztuk': 1,
+      'mililitrów': 1
     };
 
     let editorBaseServings = 4;
@@ -1553,10 +1546,10 @@
         hintVal.textContent = `×${perUnit}/jedn.`;
         hintBox.classList.remove('hidden');
       } else if (editorUnitConversions && Object.values(editorUnitConversions).some((v) => Number(v) > 1)) {
-        const mealW = getUnitWeight('porcji obiadowych');
+        const portionW = getUnitWeight('porcji');
         const pieceW = getUnitWeight('sztuk');
-        if (mealW > 1 && pieceW === 1) {
-          hintText.textContent = `Przelicznik AI: 1 porcja obiadowa = ${formatScaledNumber(mealW)} sztuk`;
+        if (portionW > 1 && pieceW === 1) {
+          hintText.textContent = `Przelicznik AI: 1 porcja = ${formatScaledNumber(portionW)} sztuk`;
           hintVal.textContent = 'AI Ratio';
           hintBox.classList.remove('hidden');
         } else {
@@ -1833,18 +1826,17 @@
       );
     }
 
+    function normalizeAllowedUnit(unitVal) {
+      const raw = (unitVal || 'porcji').trim().toLowerCase();
+      if (raw === 'sztuk' || raw === 'sztuki' || raw === 'szt.' || raw === 'szt') return 'sztuk';
+      if (raw === 'mililitrów' || raw === 'mililitry' || raw === 'ml') return 'mililitrów';
+      return 'porcji';
+    }
+
     function setServingsUnitSelect(unitVal) {
       const sel = document.getElementById('field-servings-unit');
       if (!sel) return;
-      const clean = (unitVal || 'porcji').trim();
-      const exists = Array.from(sel.options).some((opt) => opt.value === clean);
-      if (!exists && clean) {
-        const opt = document.createElement('option');
-        opt.value = clean;
-        opt.textContent = clean;
-        sel.appendChild(opt);
-      }
-      sel.value = clean || 'porcji';
+      sel.value = normalizeAllowedUnit(unitVal);
     }
 
     function openNewRecipeEditor(prefillData = null) {
