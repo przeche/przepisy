@@ -322,12 +322,18 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between pt-1 border-t border-slate-100">
-              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" id="chk-auto-scale-ingredients" checked class="w-4 h-4 rounded accent-emerald-600" />
-                <span class="text-[11px] font-bold text-slate-600">Automatycznie skaluj składniki i wersję alternatywną</span>
-              </label>
-              <span id="scale-ratio-badge" class="hidden px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">×1.0</span>
+            <div class="space-y-1.5 pt-1 border-t border-slate-100">
+              <div class="flex items-center justify-between">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="chk-auto-scale-ingredients" checked class="w-4 h-4 rounded accent-emerald-600" />
+                  <span class="text-[11px] font-bold text-slate-600">Automatycznie skaluj składniki, jednostki i wersję AI</span>
+                </label>
+                <span id="scale-ratio-badge" class="hidden px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">×1.0</span>
+              </div>
+              <div id="unit-ratio-hint" class="hidden px-2.5 py-1.5 rounded-xl bg-indigo-50/70 border border-indigo-200/80 text-[11px] font-semibold text-indigo-900 flex items-center justify-between gap-2">
+                <span id="unit-ratio-hint-text">Przelicznik jednostek AI aktywny</span>
+                <span id="unit-ratio-hint-val" class="font-extrabold text-indigo-700 shrink-0"></span>
+              </div>
             </div>
           </div>
 
@@ -589,6 +595,15 @@
             >
               Thermomix TM6 (bez cukru)
             </button>
+          </div>
+
+          <!-- Ostrzeżenie technologiczne o ograniczeniach zamienników cukru -->
+          <div id="detail-sugar-warning" class="hidden p-3 rounded-2xl border flex items-start gap-2.5 text-xs leading-relaxed">
+            <span id="detail-sugar-warning-icon" class="material-symbols-rounded text-lg shrink-0 mt-0.5">warning</span>
+            <div class="space-y-0.5">
+              <p id="detail-sugar-warning-title" class="font-extrabold">Uwaga dotycząca zamiennika cukru</p>
+              <p id="detail-sugar-warning-text" class="font-medium"></p>
+            </div>
           </div>
 
           <div>
@@ -1201,6 +1216,8 @@
           prepTime: combinedAlt.prepTime || recipe.prepTime || 30,
           servings: combinedAlt.servings || recipe.servings || 4,
           servingsUnit: combinedAlt.servingsUnit || recipe.servingsUnit || 'porcji',
+          sugarFreeFeasible: combinedAlt.sugarFreeFeasible !== false,
+          sugarFreeWarning: combinedAlt.sugarFreeWarning || '',
           ingredients: Array.isArray(combinedAlt.ingredients) && combinedAlt.ingredients.length
             ? combinedAlt.ingredients
             : (recipe.ingredients || []),
@@ -1215,6 +1232,8 @@
         prepTime: recipe.prepTime || 30,
         servings: recipe.servings || 4,
         servingsUnit: recipe.servingsUnit || 'porcji',
+        sugarFreeFeasible: true,
+        sugarFreeWarning: '',
         ingredients: recipe.ingredients || [],
         steps: recipe.steps || []
       };
@@ -1245,6 +1264,31 @@
       document.getElementById('detail-title').textContent = data.title;
       document.getElementById('detail-time').textContent = `${data.prepTime} min`;
       document.getElementById('detail-servings').textContent = `${data.servings} ${data.servingsUnit}`;
+
+      const warnBox = document.getElementById('detail-sugar-warning');
+      const warnIcon = document.getElementById('detail-sugar-warning-icon');
+      const warnTitle = document.getElementById('detail-sugar-warning-title');
+      const warnText = document.getElementById('detail-sugar-warning-text');
+
+      if (variantKey === 'thermomixSugarFree' && (data.sugarFreeWarning || data.sugarFreeFeasible === false)) {
+        const isNotFeasible = data.sugarFreeFeasible === false;
+        warnBox.className = isNotFeasible
+          ? 'p-3 rounded-2xl border bg-red-50 border-red-200 text-red-900 flex items-start gap-2.5 text-xs leading-relaxed'
+          : 'p-3 rounded-2xl border bg-amber-50 border-amber-200 text-amber-900 flex items-start gap-2.5 text-xs leading-relaxed';
+        warnIcon.textContent = isNotFeasible ? 'error' : 'warning';
+        warnIcon.className = isNotFeasible
+          ? 'material-symbols-rounded text-lg text-red-600 shrink-0 mt-0.5'
+          : 'material-symbols-rounded text-lg text-amber-600 shrink-0 mt-0.5';
+        warnTitle.textContent = isNotFeasible
+          ? 'Ograniczenie: ten przepis może nie wyjść bez cukru'
+          : 'Wskazówka dotycząca zamiennika cukru';
+        warnText.textContent =
+          data.sugarFreeWarning ||
+          'Cukier pełni tu kluczową funkcję technologiczną (struktura, karmelizacja lub fermentacja) — zastąpienie go słodzikiem zmieni efekt końcowy.';
+        warnBox.classList.remove('hidden');
+      } else {
+        warnBox.classList.add('hidden');
+      }
 
       const ingUl = document.getElementById('detail-ingredients');
       ingUl.innerHTML = '';
@@ -1455,9 +1499,73 @@
     }
 
     // =========================================================================
-    // SKALOWANIE SKŁADNIKÓW WEDŁUG LICZBY PORCJI
+    // SKALOWANIE SKŁADNIKÓW WEDŁUG LICZBY I PRZELICZNIKA JEDNOSTEK (AI RATIO)
     // =========================================================================
+    const DEFAULT_UNIT_CONVERSIONS = {
+      'sztuk': 1,
+      'kawałków': 1,
+      'bułek / placków': 1,
+      'porcji': 1,
+      'porcji obiadowych': 1,
+      'szklanek': 1,
+      'słoików': 1
+    };
+
     let editorBaseServings = 4;
+    let editorBaseUnit = 'porcji';
+    let editorUnitConversions = { ...DEFAULT_UNIT_CONVERSIONS };
+
+    function normalizeUnitConversions(rawMap, baseUnit = 'porcji') {
+      const normalized = { ...DEFAULT_UNIT_CONVERSIONS };
+      if (rawMap && typeof rawMap === 'object') {
+        Object.entries(rawMap).forEach(([k, v]) => {
+          const num = Number(v);
+          if (k && Number.isFinite(num) && num > 0) {
+            normalized[k.trim()] = num;
+          }
+        });
+      }
+      if (baseUnit && !normalized[baseUnit]) {
+        normalized[baseUnit] = 1;
+      }
+      return normalized;
+    }
+
+    function getUnitWeight(unitName) {
+      const clean = (unitName || 'porcji').trim();
+      const val = Number(editorUnitConversions[clean]);
+      return Number.isFinite(val) && val > 0 ? val : 1;
+    }
+
+    function updateUnitRatioHintUI() {
+      const hintBox = document.getElementById('unit-ratio-hint');
+      const hintText = document.getElementById('unit-ratio-hint-text');
+      const hintVal = document.getElementById('unit-ratio-hint-val');
+      if (!hintBox || !hintText || !hintVal) return;
+
+      const currentUnit = (document.getElementById('field-servings-unit').value || 'porcji').trim();
+      const baseW = getUnitWeight(editorBaseUnit);
+      const curW = getUnitWeight(currentUnit);
+
+      if (currentUnit !== editorBaseUnit && Math.abs(curW - baseW) > 1e-6) {
+        const perUnit = formatScaledNumber(curW / baseW);
+        hintText.textContent = `Przelicznik jednostki: 1 ${currentUnit} = ${perUnit} ${editorBaseUnit}`;
+        hintVal.textContent = `×${perUnit}/jedn.`;
+        hintBox.classList.remove('hidden');
+      } else if (editorUnitConversions && Object.values(editorUnitConversions).some((v) => Number(v) > 1)) {
+        const mealW = getUnitWeight('porcji obiadowych');
+        const pieceW = getUnitWeight('sztuk');
+        if (mealW > 1 && pieceW === 1) {
+          hintText.textContent = `Przelicznik AI: 1 porcja obiadowa = ${formatScaledNumber(mealW)} sztuk`;
+          hintVal.textContent = 'AI Ratio';
+          hintBox.classList.remove('hidden');
+        } else {
+          hintBox.classList.add('hidden');
+        }
+      } else {
+        hintBox.classList.add('hidden');
+      }
+    }
 
     function formatScaledNumber(num) {
       if (!Number.isFinite(num) || num <= 0) return '0';
@@ -1519,6 +1627,8 @@
           prepTime: Number(single.prepTime) || 0,
           servings: Number(single.servings) || 0,
           servingsUnit: single.servingsUnit || '',
+          sugarFreeFeasible: single.sugarFreeFeasible !== false,
+          sugarFreeWarning: single.sugarFreeWarning || '',
           ingredients: Array.isArray(single.ingredients) ? [...single.ingredients] : [],
           steps: Array.isArray(single.steps) ? [...single.steps] : []
         }
@@ -1541,10 +1651,12 @@
     function syncBaseIngredientsFromInputs() {
       const currentServings = parseInt(document.getElementById('field-servings').value, 10);
       editorBaseServings = Number.isFinite(currentServings) && currentServings >= 1 ? currentServings : 4;
+      editorBaseUnit = (document.getElementById('field-servings-unit').value || 'porcji').trim();
       document.querySelectorAll('#ingredients-list-editor input').forEach((inp) => {
         inp.dataset.baseText = inp.value;
       });
       snapshotBaseAlternative();
+      updateUnitRatioHintUI();
       const badge = document.getElementById('scale-ratio-badge');
       if (badge) {
         badge.textContent = '×1.0';
@@ -1558,10 +1670,11 @@
 
       const autoScaleChk = document.getElementById('chk-auto-scale-ingredients');
       const badge = document.getElementById('scale-ratio-badge');
-      const currentUnit = document.getElementById('field-servings-unit').value || 'porcji';
+      const currentUnit = (document.getElementById('field-servings-unit').value || 'porcji').trim();
 
       if (!autoScaleChk || !autoScaleChk.checked) {
         editorBaseServings = targetServings;
+        editorBaseUnit = currentUnit;
         if (window.__pendingRecipeAlternatives && window.__pendingRecipeAlternatives.thermomixSugarFree) {
           window.__pendingRecipeAlternatives.thermomixSugarFree.servings = targetServings;
           window.__pendingRecipeAlternatives.thermomixSugarFree.servingsUnit = currentUnit;
@@ -1574,7 +1687,11 @@
         editorBaseServings = targetServings;
       }
 
-      const ratio = targetServings / editorBaseServings;
+      // Przelicznik uwzględniający zarówno zmianę liczby, jak i zmianę jednostki (np. 8 sztuk -> 2 porcje obiadowe = 16 sztuk => ×2.0)
+      const baseEquivalent = editorBaseServings * getUnitWeight(editorBaseUnit);
+      const targetEquivalent = targetServings * getUnitWeight(currentUnit);
+      const ratio = baseEquivalent > 0 ? targetEquivalent / baseEquivalent : targetServings / editorBaseServings;
+
       document.querySelectorAll('#ingredients-list-editor input').forEach((inp) => {
         if (inp.dataset.baseText === undefined) {
           inp.dataset.baseText = inp.value;
@@ -1589,7 +1706,10 @@
       if (window.__baseRecipeAlternative && window.__pendingRecipeAlternatives && window.__pendingRecipeAlternatives.thermomixSugarFree) {
         const baseAlt = window.__baseRecipeAlternative;
         const baseAltServings = Number(baseAlt.servings) > 0 ? Number(baseAlt.servings) : editorBaseServings;
-        const altRatio = targetServings / baseAltServings;
+        const baseAltUnit = (baseAlt.servingsUnit || editorBaseUnit || 'porcji').trim();
+        const altBaseEquiv = baseAltServings * getUnitWeight(baseAltUnit);
+        const altRatio = altBaseEquiv > 0 ? targetEquivalent / altBaseEquiv : ratio;
+
         window.__pendingRecipeAlternatives.thermomixSugarFree = {
           ...baseAlt,
           servings: targetServings,
@@ -1597,6 +1717,8 @@
           ingredients: (baseAlt.ingredients || []).map((line) => scaleIngredientLine(line, altRatio))
         };
       }
+
+      updateUnitRatioHintUI();
 
       if (badge) {
         if (Math.abs(ratio - 1) < 1e-6) {
@@ -1663,6 +1785,7 @@
             if (!generated.servings || Number(generated.servings) <= 0) generated.servings = desiredServings;
             if (!generated.servingsUnit) generated.servingsUnit = desiredUnit;
 
+            editorUnitConversions = normalizeUnitConversions(generated.unitConversions, generated.servingsUnit);
             window.__pendingRecipeAlternatives = normalizeCombinedAlternative(generated.alternatives);
 
             const keepEditingId = editingRecipeId;
@@ -1729,6 +1852,12 @@
       if (!prefillData) {
         window.__pendingRecipeAlternatives = {};
         window.__baseRecipeAlternative = null;
+        editorUnitConversions = { ...DEFAULT_UNIT_CONVERSIONS };
+      } else {
+        editorUnitConversions = normalizeUnitConversions(
+          prefillData.unitConversions,
+          prefillData.servingsUnit || 'porcji'
+        );
       }
       document.getElementById('editor-title').textContent = prefillData
         ? 'Przepis rozpoznany ze zdjęcia'
@@ -1776,6 +1905,7 @@
 
       closeRecipeDetail();
       editingRecipeId = recipe.id;
+      editorUnitConversions = normalizeUnitConversions(recipe.unitConversions, recipe.servingsUnit || 'porcji');
       window.__pendingRecipeAlternatives = normalizeCombinedAlternative(recipe.alternatives);
       document.getElementById('editor-title').textContent = 'Edytuj przepis';
 
@@ -2104,13 +2234,7 @@
       });
 
       document.getElementById('field-servings-unit').addEventListener('change', () => {
-        const unitVal = document.getElementById('field-servings-unit').value || 'porcji';
-        if (window.__pendingRecipeAlternatives && window.__pendingRecipeAlternatives.thermomixSugarFree) {
-          window.__pendingRecipeAlternatives.thermomixSugarFree.servingsUnit = unitVal;
-        }
-        if (window.__baseRecipeAlternative) {
-          window.__baseRecipeAlternative.servingsUnit = unitVal;
-        }
+        applyServingsScaling(document.getElementById('field-servings').value);
       });
 
       document.getElementById('chk-auto-scale-ingredients').addEventListener('change', () => {
@@ -2200,6 +2324,7 @@
                     prepTime,
                     servings,
                     servingsUnit,
+                    unitConversions: editorUnitConversions,
                     image: editorPhotoDataUrl,
                     ingredients,
                     steps,
@@ -2215,6 +2340,7 @@
                   prepTime,
                   servings,
                   servingsUnit,
+                  unitConversions: editorUnitConversions,
                   image: editorPhotoDataUrl,
                   ingredients,
                   steps,
