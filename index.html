@@ -86,7 +86,7 @@
 <body>
 
   <div class="app-shell" id="app-shell">
-    <!-- GÓRNY PASEK APLIKACJI (Material You Top App Bar) -->
+    <!-- GÓRNY PASEK APLIKACJI (bez ikon synchronizacji, pobierania i edycji) -->
     <header class="sticky top-0 z-20 bg-emerald-600 text-white px-4 pt-4 pb-3 shadow-md shrink-0">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -98,41 +98,11 @@
             <p id="sync-status-badge" class="text-[11px] text-emerald-100 font-medium truncate">Gotowa do pracy</p>
           </div>
         </div>
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            id="btn-sync-cloud"
-            title="Synchronizuj z Dyskiem Google"
-            class="w-9 h-9 rounded-xl bg-emerald-700/70 hover:bg-emerald-700 active:scale-95 flex items-center justify-center transition"
-          >
-            <span id="icon-sync-cloud" class="material-symbols-rounded text-lg">cloud_sync</span>
-          </button>
-
-          <button
-            type="button"
-            id="btn-export-json"
-            title="Pobierz kopię recipes.json"
-            class="w-9 h-9 rounded-xl bg-emerald-700/70 hover:bg-emerald-700 active:scale-95 flex items-center justify-center transition"
-          >
-            <span class="material-symbols-rounded text-lg">download</span>
-          </button>
-
-          <button
-            type="button"
-            id="btn-toggle-edit-mode"
-            title="Tryb edycji i zapisu"
-            class="px-2.5 h-9 rounded-xl bg-emerald-700/80 hover:bg-emerald-700 active:scale-95 flex items-center gap-1 text-xs font-bold transition"
-          >
-            <span id="icon-edit-lock" class="material-symbols-rounded text-base">lock</span>
-            <span id="label-edit-lock">Edycja</span>
-          </button>
-        </div>
       </div>
     </header>
 
     <!-- GŁÓWNY OBSZAR PRZEWIJANIA -->
-    <main id="main-scroll" class="app-scroll-area flex-1 pb-24">
+    <main id="main-scroll" class="app-scroll-area flex-1 pb-28">
 
       <!-- WIDOK 1: LISTA PRZEPISÓW -->
       <section id="view-recipes" class="p-4 space-y-4">
@@ -159,10 +129,39 @@
           <!-- Renderowane dynamicznie -->
         </div>
 
-        <!-- Nagłówek listy -->
-        <div class="flex items-center justify-between px-0.5">
+        <!-- Nagłówek listy + tryb zaznaczania wielu przepisów -->
+        <div class="flex items-center justify-between gap-2 px-0.5">
           <h2 id="recipes-heading" class="text-sm font-extrabold text-slate-800">Wszystkie przepisy (0)</h2>
-          <span class="text-[11px] font-semibold text-slate-400">recipes.json</span>
+          <button
+            type="button"
+            id="btn-toggle-select-mode"
+            class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition"
+          >
+            <span id="icon-select-mode" class="material-symbols-rounded text-base text-emerald-600">checklist</span>
+            <span id="label-select-mode">Zaznacz do listy</span>
+          </button>
+        </div>
+
+        <!-- Pasek akcji dla zaznaczonych przepisów -->
+        <div id="selection-action-bar" class="hidden p-3 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-2 shadow-sm">
+          <div class="min-w-0">
+            <p id="selected-recipes-count" class="text-xs font-extrabold text-indigo-950">Zaznaczono: 0 przepisów</p>
+            <button
+              type="button"
+              id="btn-clear-selection"
+              class="text-[11px] font-bold text-indigo-600 hover:underline"
+            >
+              Wyczyść zaznaczenie
+            </button>
+          </div>
+          <button
+            type="button"
+            id="btn-generate-shopping-list"
+            class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm shrink-0 transition"
+          >
+            <span class="material-symbols-rounded text-base">shopping_cart</span>
+            <span>Lista zakupów AI</span>
+          </button>
         </div>
 
         <!-- Siatka / Lista kart przepisów -->
@@ -217,7 +216,6 @@
 
           <!-- Podstawowe informacje -->
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <!-- Wyróżniona sekcja pól wejściowych dla AI (ten sam kolor co przycisk Generuj z AI) -->
             <div class="p-3 rounded-2xl bg-indigo-50/80 border-2 border-indigo-400 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5">
@@ -228,7 +226,6 @@
                   type="button"
                   id="btn-generate-recipe-ai"
                   class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm shadow-indigo-600/30 transition"
-                  title="Wypełnij podświetlone pola (Nazwa potrawy oraz Ilość), a AI wygeneruje przepis oraz wersję Thermomix TM6 (bez cukru)"
                 >
                   <span class="material-symbols-rounded text-base">auto_awesome</span>
                   <span>Generuj z AI</span>
@@ -342,7 +339,7 @@
             <span>Zapisz przepis na Dysku Google</span>
           </button>
 
-          <!-- Składniki (z obsługą Drag & Move) -->
+          <!-- Składniki -->
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between">
               <div>
@@ -358,12 +355,10 @@
                 <span>Dodaj</span>
               </button>
             </div>
-            <div id="ingredients-list-editor" class="space-y-2">
-              <!-- Dynamiczne wiersze składników -->
-            </div>
+            <div id="ingredients-list-editor" class="space-y-2"></div>
           </div>
 
-          <!-- Kroki przygotowania (z obsługą Drag & Move) -->
+          <!-- Kroki przygotowania -->
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between">
               <div>
@@ -379,11 +374,8 @@
                 <span>Dodaj krok</span>
               </button>
             </div>
-            <div id="steps-list-editor" class="space-y-2">
-              <!-- Dynamiczne wiersze kroków -->
-            </div>
+            <div id="steps-list-editor" class="space-y-2"></div>
           </div>
-
         </form>
       </section>
 
@@ -394,7 +386,6 @@
           <p class="text-xs text-slate-500">Wybierz tryb analizy i prześlij zdjęcie z aparatu lub galerii</p>
         </div>
 
-        <!-- Wybór trybu A lub B -->
         <div class="grid grid-cols-2 gap-2.5">
           <button
             type="button"
@@ -421,7 +412,6 @@
           </button>
         </div>
 
-        <!-- Obszar wgrania zdjęcia -->
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <input type="file" id="input-scan-gallery" accept="image/*" class="hidden" />
           <input type="file" id="input-scan-camera" accept="image/*" capture="environment" class="hidden" />
@@ -448,7 +438,6 @@
             </button>
           </div>
 
-          <!-- Podgląd wybranego zdjęcia do analizy -->
           <div id="scan-preview-box" class="hidden space-y-3">
             <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
               <img id="scan-preview-img" src="" alt="Wybrane zdjęcie" class="w-full max-h-64 object-contain mx-auto" />
@@ -481,7 +470,6 @@
             </button>
           </div>
 
-          <!-- Status analizy -->
           <div id="scan-loading-box" class="hidden py-4 text-center space-y-2">
             <div class="w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
             <p class="text-xs font-bold text-emerald-700">Trwa analiza zdjęcia i tworzenie przepisu...</p>
@@ -503,7 +491,7 @@
       <span class="material-symbols-rounded text-3xl">add</span>
     </button>
 
-    <!-- DOLNY PASEK NAWIGACJI (Material You Bottom Bar) -->
+    <!-- DOLNY PASEK NAWIGACJI -->
     <nav class="fixed sm:sticky bottom-0 left-0 right-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shrink-0">
       <button
         type="button"
@@ -576,7 +564,7 @@
             <img id="detail-image" src="" alt="" class="w-full h-52 object-cover" />
           </div>
 
-          <!-- Przełącznik wersji przepisu: Oryginał / Thermomix TM6 (bez cukru) -->
+          <!-- Przełącznik wersji przepisu -->
           <div id="detail-variant-bar" class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/80">
             <button
               type="button"
@@ -594,7 +582,7 @@
             </button>
           </div>
 
-          <!-- Ostrzeżenie technologiczne o ograniczeniach zamienników cukru -->
+          <!-- Ostrzeżenie technologiczne -->
           <div id="detail-sugar-warning" class="hidden p-3 rounded-2xl border flex items-start gap-2.5 text-xs leading-relaxed">
             <span id="detail-sugar-warning-icon" class="material-symbols-rounded text-lg shrink-0 mt-0.5">warning</span>
             <div class="space-y-0.5">
@@ -605,15 +593,28 @@
 
           <div>
             <h2 id="detail-title" class="text-xl font-extrabold text-slate-900 leading-snug"></h2>
-            <div class="flex items-center gap-4 mt-2 text-xs font-bold text-slate-500">
-              <span class="flex items-center gap-1">
-                <span class="material-symbols-rounded text-base text-emerald-600">schedule</span>
-                <span id="detail-time">30 min</span>
-              </span>
-              <span class="flex items-center gap-1">
-                <span class="material-symbols-rounded text-base text-emerald-600">group</span>
-                <span id="detail-servings">4 porcje</span>
-              </span>
+            <div class="flex items-center justify-between gap-2 mt-2 text-xs font-bold text-slate-500">
+              <div class="flex items-center gap-4">
+                <span class="flex items-center gap-1">
+                  <span class="material-symbols-rounded text-base text-emerald-600">schedule</span>
+                  <span id="detail-time">30 min</span>
+                </span>
+                <span class="flex items-center gap-1">
+                  <span class="material-symbols-rounded text-base text-emerald-600">group</span>
+                  <span id="detail-servings">4 porcje</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Ocena przepisu (1-5 gwiazdek) -->
+            <div class="mt-3 p-3 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-extrabold text-slate-800">Twoja ocena przepisu</p>
+                <p id="detail-rating-label" class="text-[11px] font-semibold text-slate-500">Nie oceniono jeszcze</p>
+              </div>
+              <div id="detail-rating-stars" class="flex items-center gap-0.5" role="radiogroup" aria-label="Ocena przepisu od 1 do 5 gwiazdek">
+                <!-- Renderowane dynamicznie -->
+              </div>
             </div>
           </div>
 
@@ -628,6 +629,47 @@
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Sposób przygotowania</h3>
             <ol id="detail-steps" class="space-y-2.5"></ol>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL SKONSOLIDOWANEJ LISTY ZAKUPÓW AI -->
+    <div id="modal-shopping-list" class="hidden fixed sm:absolute inset-0 z-40 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="bg-white w-full h-[90dvh] sm:h-[90%] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-indigo-50/80 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="material-symbols-rounded filled text-indigo-600 text-xl">shopping_cart</span>
+            <h2 class="text-sm font-extrabold text-slate-900 truncate">Lista zakupów AI</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              id="btn-copy-shopping-list"
+              class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold flex items-center gap-1 transition"
+              title="Kopiuj listę"
+            >
+              <span class="material-symbols-rounded text-base">content_copy</span>
+              <span>Kopiuj</span>
+            </button>
+            <button
+              type="button"
+              id="btn-close-shopping-list"
+              class="p-1.5 rounded-xl bg-slate-200/70 hover:bg-slate-200 text-slate-700 transition"
+            >
+              <span class="material-symbols-rounded text-lg">close</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="shopping-list-loading" class="hidden flex-1 flex flex-col items-center justify-center p-6 text-center space-y-3">
+          <div class="w-9 h-9 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+          <p class="text-xs font-extrabold text-indigo-900">Gemini AI łączy składniki i dzieli je na kategorie zakupowe...</p>
+        </div>
+
+        <div id="shopping-list-error" class="hidden m-4 p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700"></div>
+
+        <div id="shopping-list-content" class="flex-1 overflow-y-auto p-4 space-y-3 pb-8">
+          <!-- Kategorie renderowane dynamicznie -->
         </div>
       </div>
     </div>
@@ -730,9 +772,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // KONFIGURACJA BACKENDU GOOGLE APPS SCRIPT
-    // =========================================================================
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQcSaeHy-yGe5N3IOGiedQty38cLL204RrJ8YKjx0XVNS2WxsFQt9xVyjXmco93-gz/exec";
 
     const CATEGORIES = [
@@ -745,6 +784,18 @@
       'Napoje'
     ];
 
+    const SHOPPING_CATEGORIES = [
+      'warzywa',
+      'owoce',
+      'pieczywo',
+      'nabiał',
+      'mięso',
+      'suche (ryże, kasze, makarony, cukier, mąka)',
+      'inne (np. bakalie, konserwy)',
+      'słodycze',
+      'napoje'
+    ];
+
     const LOCAL_CACHE_KEY = 'moja_kuchnia_recipes_cache_v1';
 
     let appPassword = '';
@@ -755,15 +806,17 @@
     let searchQuery = '';
     let editingRecipeId = null;
     let editorPhotoDataUrl = '';
-    let scanMode = 'ocr'; // 'ocr' | 'dish'
+    let scanMode = 'ocr';
     let scanImageBase64 = '';
     let scanImageMime = 'image/jpeg';
     let activeDetailRecipeId = null;
     let pendingWriteCallback = null;
 
-    // =========================================================================
-    // NARZĘDZIA UI I KOMUNIKACJA Z APPS SCRIPT
-    // =========================================================================
+    // Stan zaznaczania wielu przepisów i listy zakupów
+    let isSelectionMode = false;
+    let selectedRecipeIds = new Set();
+    let currentShoppingList = null;
+
     function isScriptConfigured() {
       return (
         typeof APPS_SCRIPT_URL === 'string' &&
@@ -862,7 +915,6 @@
       if (res && res.authError) {
         isWriteUnlocked = false;
         writePassword = '';
-        updateEditLockUI();
         throw new Error(res.error || 'Nieprawidłowe hasło zapisu.');
       }
 
@@ -876,9 +928,6 @@
       renderRecipes();
     }
 
-    // =========================================================================
-    // PRZEŁĄCZNIK WIDOCZNOŚCI HASŁA (OKO)
-    // =========================================================================
     function togglePasswordVisibility(buttonEl) {
       const targetId = buttonEl.getAttribute('data-target');
       const inputEl = document.getElementById(targetId);
@@ -894,14 +943,10 @@
       inputEl.focus();
     }
 
-    // =========================================================================
-    // BRAMKA DOSTĘPU PRZY STARCIE I AUTORYZACJA ZAPISU / SKANOWANIA
-    // =========================================================================
     function lockApplication(reasonMsg = '') {
       appPassword = '';
       writePassword = '';
       isWriteUnlocked = false;
-      updateEditLockUI();
 
       const modal = document.getElementById('modal-access-gate');
       const errBox = document.getElementById('access-error-msg');
@@ -965,22 +1010,6 @@
       }
     }
 
-    function updateEditLockUI() {
-      const btn = document.getElementById('btn-toggle-edit-mode');
-      const icon = document.getElementById('icon-edit-lock');
-      const label = document.getElementById('label-edit-lock');
-
-      if (isWriteUnlocked) {
-        btn.className = 'px-2.5 h-9 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 flex items-center gap-1 text-xs font-extrabold text-white shadow transition';
-        icon.textContent = 'lock_open';
-        label.textContent = 'Aktywna';
-      } else {
-        btn.className = 'px-2.5 h-9 rounded-xl bg-emerald-700/80 hover:bg-emerald-700 active:scale-95 flex items-center gap-1 text-xs font-bold text-white transition';
-        icon.textContent = 'lock';
-        label.textContent = 'Edycja';
-      }
-    }
-
     function requireWriteAuthorization(descriptionText, onAuthorizedCallback) {
       if (isWriteUnlocked && writePassword) {
         onAuthorizedCallback();
@@ -1032,7 +1061,6 @@
         if (res && res.success) {
           writePassword = pwd;
           isWriteUnlocked = true;
-          updateEditLockUI();
           document.getElementById('modal-write-gate').classList.add('hidden');
 
           const cb = pendingWriteCallback;
@@ -1054,9 +1082,6 @@
       }
     }
 
-    // =========================================================================
-    // NAWIGACJA MIĘDZY WIDOKAMI
-    // =========================================================================
     function switchView(viewName) {
       const views = {
         recipes: document.getElementById('view-recipes'),
@@ -1100,8 +1125,207 @@
     }
 
     // =========================================================================
-    // RENDEROWANIE KATEGORII I LISTY PRZEPISÓW
+    // ZAZNACZANIE WIELU PRZEPISÓW I LISTA ZAKUPÓW AI
     // =========================================================================
+    function updateSelectionBarUI() {
+      const bar = document.getElementById('selection-action-bar');
+      const countEl = document.getElementById('selected-recipes-count');
+      const toggleBtn = document.getElementById('btn-toggle-select-mode');
+      const toggleLabel = document.getElementById('label-select-mode');
+
+      if (isSelectionMode) {
+        toggleBtn.className = 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition';
+        toggleBtn.querySelector('.material-symbols-rounded').className = 'material-symbols-rounded text-base text-white';
+        toggleLabel.textContent = 'Gotowe';
+        bar.classList.remove('hidden');
+      } else {
+        toggleBtn.className = 'px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition';
+        toggleBtn.querySelector('.material-symbols-rounded').className = 'material-symbols-rounded text-base text-emerald-600';
+        toggleLabel.textContent = 'Zaznacz do listy';
+        bar.classList.toggle('hidden', selectedRecipeIds.size === 0);
+      }
+
+      const n = selectedRecipeIds.size;
+      const word = n === 1 ? 'przepis' : (n >= 2 && n <= 4 ? 'przepisy' : 'przepisów');
+      countEl.textContent = `Zaznaczono: ${n} ${word}`;
+    }
+
+    function toggleRecipeSelection(recipeId) {
+      if (selectedRecipeIds.has(recipeId)) {
+        selectedRecipeIds.delete(recipeId);
+      } else {
+        selectedRecipeIds.add(recipeId);
+      }
+      updateSelectionBarUI();
+      renderRecipes();
+    }
+
+    function normalizeShoppingCategoryName(rawCat) {
+      const clean = String(rawCat || '').trim().toLowerCase();
+      const exact = SHOPPING_CATEGORIES.find((c) => c.toLowerCase() === clean);
+      if (exact) return exact;
+      if (clean.startsWith('warzyw')) return 'warzywa';
+      if (clean.startsWith('owoc')) return 'owoce';
+      if (clean.startsWith('pieczyw')) return 'pieczywo';
+      if (clean.startsWith('nabia')) return 'nabiał';
+      if (clean.startsWith('mięs') || clean.startsWith('mies')) return 'mięso';
+      if (clean.startsWith('such')) return 'suche (ryże, kasze, makarony, cukier, mąka)';
+      if (clean.startsWith('słodycz') || clean.startsWith('slodycz')) return 'słodycze';
+      if (clean.startsWith('napoj')) return 'napoje';
+      return 'inne (np. bakalie, konserwy)';
+    }
+
+    function renderShoppingListModal(groupedData) {
+      const contentEl = document.getElementById('shopping-list-content');
+      contentEl.innerHTML = '';
+
+      const normalizedMap = {};
+      SHOPPING_CATEGORIES.forEach((cat) => {
+        normalizedMap[cat] = [];
+      });
+
+      if (groupedData && typeof groupedData === 'object') {
+        Object.entries(groupedData).forEach(([catKey, items]) => {
+          const targetCat = normalizeShoppingCategoryName(catKey);
+          if (Array.isArray(items)) {
+            items.forEach((it) => {
+              const txt = typeof it === 'string' ? it.trim() : (it && it.item ? String(it.item).trim() : '');
+              if (txt) normalizedMap[targetCat].push(txt);
+            });
+          }
+        });
+      }
+
+      let hasAnyItem = false;
+      SHOPPING_CATEGORIES.forEach((cat) => {
+        const items = normalizedMap[cat];
+        if (!items || items.length === 0) return;
+        hasAnyItem = true;
+
+        const section = document.createElement('div');
+        section.className = 'bg-slate-50 border border-slate-200/90 rounded-2xl p-3 space-y-2';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between';
+        header.innerHTML = `
+          <h3 class="text-xs font-extrabold uppercase tracking-wide text-indigo-900">${escapeHtml(cat)}</h3>
+          <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-extrabold">${items.length}</span>
+        `;
+        section.appendChild(header);
+
+        const ul = document.createElement('ul');
+        ul.className = 'space-y-1.5';
+        items.forEach((line) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none py-0.5';
+          li.innerHTML = `
+            <span class="material-symbols-rounded text-lg text-indigo-600 shrink-0">check_box_outline_blank</span>
+            <span>${escapeHtml(line)}</span>
+          `;
+          li.addEventListener('click', () => {
+            const icon = li.querySelector('.material-symbols-rounded');
+            const label = li.querySelector('span:last-child');
+            const checked = icon.textContent === 'check_box';
+            icon.textContent = checked ? 'check_box_outline_blank' : 'check_box';
+            label.classList.toggle('line-through', !checked);
+            label.classList.toggle('text-slate-400', !checked);
+          });
+          ul.appendChild(li);
+        });
+
+        section.appendChild(ul);
+        contentEl.appendChild(section);
+      });
+
+      if (!hasAnyItem) {
+        contentEl.innerHTML = '<p class="text-xs font-semibold text-slate-500 text-center py-6">Brak składników do wyświetlenia.</p>';
+      }
+    }
+
+    function formatShoppingListAsText(groupedData) {
+      const lines = [];
+      SHOPPING_CATEGORIES.forEach((cat) => {
+        const items = (groupedData && groupedData[cat]) || [];
+        if (Array.isArray(items) && items.length > 0) {
+          lines.push(`[${cat}]`);
+          items.forEach((it) => lines.push(`- ${it}`));
+          lines.push('');
+        }
+      });
+      return lines.join('\n').trim();
+    }
+
+    function generateConsolidatedShoppingList() {
+      const chosenRecipes = recipes.filter((r) => selectedRecipeIds.has(r.id));
+      if (chosenRecipes.length === 0) {
+        showToast('Zaznacz przynajmniej jeden przepis.', true);
+        return;
+      }
+
+      requireWriteAuthorization(
+        'Podaj hasło zapisu, aby wygenerować skonsolidowaną listę zakupów przez Gemini AI.',
+        async () => {
+          const modal = document.getElementById('modal-shopping-list');
+          const loadingEl = document.getElementById('shopping-list-loading');
+          const errEl = document.getElementById('shopping-list-error');
+          const contentEl = document.getElementById('shopping-list-content');
+
+          modal.classList.remove('hidden');
+          loadingEl.classList.remove('hidden');
+          errEl.classList.add('hidden');
+          contentEl.innerHTML = '';
+
+          try {
+            const simplifiedRecipes = chosenRecipes.map((r) => ({
+              title: r.title || 'Przepis',
+              servings: r.servings || 4,
+              servingsUnit: r.servingsUnit || 'porcji',
+              ingredients: Array.isArray(r.ingredients) ? r.ingredients : []
+            }));
+
+            const res = await postToAppsScript({
+              action: 'generateShoppingList',
+              password: appPassword,
+              writePassword: writePassword,
+              recipes: simplifiedRecipes,
+              categories: SHOPPING_CATEGORIES
+            });
+
+            if (res && res.authError) {
+              isWriteUnlocked = false;
+              writePassword = '';
+              throw new Error(res.error || 'Odmowa dostępu — nieprawidłowe hasło.');
+            }
+
+            if (!res || !res.success || !res.shoppingList) {
+              throw new Error((res && res.error) || 'Nie udało się wygenerować listy zakupów.');
+            }
+
+            currentShoppingList = res.shoppingList;
+            renderShoppingListModal(currentShoppingList);
+          } catch (err) {
+            errEl.textContent = err.message || 'Błąd podczas generowania listy zakupów.';
+            errEl.classList.remove('hidden');
+          } finally {
+            loadingEl.classList.add('hidden');
+          }
+        }
+      );
+    }
+
+    // =========================================================================
+    // RENDEROWANIE KATEGORII, OCEN I LISTY PRZEPISÓW
+    // =========================================================================
+    function renderStarsHtml(ratingValue, sizeClass = 'text-sm') {
+      const rating = Math.max(0, Math.min(5, Number(ratingValue) || 0));
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        const active = i <= rating;
+        html += `<span class="material-symbols-rounded ${active ? 'filled text-amber-400' : 'text-slate-300'} ${sizeClass}">star</span>`;
+      }
+      return html;
+    }
+
     function renderCategoryChips() {
       const container = document.getElementById('category-chips');
       container.innerHTML = '';
@@ -1152,9 +1376,35 @@
 
       grid.innerHTML = '';
       filtered.forEach((recipe) => {
+        const isChecked = selectedRecipeIds.has(recipe.id);
         const card = document.createElement('article');
-        card.className = 'bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition overflow-hidden flex cursor-pointer active:scale-[0.99]';
-        card.addEventListener('click', () => openRecipeDetail(recipe.id));
+        card.className = `rounded-2xl border transition overflow-hidden flex items-stretch cursor-pointer active:scale-[0.99] ${
+          isChecked
+            ? 'bg-indigo-50/60 border-indigo-400 ring-2 ring-indigo-300 shadow-sm'
+            : 'bg-white border-slate-200/90 hover:shadow-md shadow-sm'
+        }`;
+
+        card.addEventListener('click', () => {
+          if (isSelectionMode) {
+            toggleRecipeSelection(recipe.id);
+          } else {
+            openRecipeDetail(recipe.id);
+          }
+        });
+
+        const checkboxHtml = (isSelectionMode || isChecked)
+          ? `<div class="pl-3 flex items-center justify-center shrink-0">
+               <button
+                 type="button"
+                 aria-label="Zaznacz przepis"
+                 class="w-6 h-6 rounded-lg flex items-center justify-center transition ${
+                   isChecked ? 'bg-indigo-600 text-white' : 'bg-white border-2 border-slate-300 text-transparent'
+                 }"
+               >
+                 <span class="material-symbols-rounded text-base">check</span>
+               </button>
+             </div>`
+          : '';
 
         const thumbHtml = recipe.image
           ? `<img src="${recipe.image}" alt="" class="w-24 h-28 object-cover shrink-0 bg-slate-100" />`
@@ -1163,14 +1413,24 @@
              </div>`;
 
         const ingCount = Array.isArray(recipe.ingredients) ? recipe.ingredients.length : 0;
+        const ratingVal = Number(recipe.rating) || 0;
+        const ratingBadgeHtml = ratingVal > 0
+          ? `<span class="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-amber-600">
+               <span class="material-symbols-rounded filled text-sm text-amber-400">star</span>${ratingVal}/5
+             </span>`
+          : '';
 
         card.innerHTML = `
+          ${checkboxHtml}
           ${thumbHtml}
           <div class="p-3 flex-1 min-w-0 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-1">
                 <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">${escapeHtml(recipe.category || 'Obiady')}</span>
-                <span class="text-[11px] font-bold text-slate-400">${recipe.prepTime || 30} min</span>
+                <div class="flex items-center gap-2">
+                  ${ratingBadgeHtml}
+                  <span class="text-[11px] font-bold text-slate-400">${recipe.prepTime || 30} min</span>
+                </div>
               </div>
               <h3 class="text-sm font-extrabold text-slate-900 mt-1 line-clamp-2 leading-snug">${escapeHtml(recipe.title || 'Bez nazwy')}</h3>
             </div>
@@ -1180,6 +1440,15 @@
             </div>
           </div>
         `;
+
+        const cbBtn = card.querySelector('button[aria-label="Zaznacz przepis"]');
+        if (cbBtn) {
+          cbBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            toggleRecipeSelection(recipe.id);
+          });
+        }
+
         grid.appendChild(card);
       });
     }
@@ -1193,9 +1462,70 @@
     }
 
     // =========================================================================
-    // WIDOK SZCZEGÓŁÓW PRZEPISU
+    // WIDOK SZCZEGÓŁÓW PRZEPISU + OCENA GWIAZDKAMI
     // =========================================================================
     let activeDetailVariant = 'original';
+
+    function renderDetailRatingUI(recipe) {
+      const starsWrap = document.getElementById('detail-rating-stars');
+      const labelEl = document.getElementById('detail-rating-label');
+      if (!starsWrap || !labelEl) return;
+
+      const currentRating = Math.max(0, Math.min(5, Number(recipe && recipe.rating) || 0));
+      const ratingDescriptions = {
+        0: 'Nie oceniono jeszcze',
+        1: '1 / 5 — Słaby',
+        2: '2 / 5 — Przeciętny',
+        3: '3 / 5 — Dobry',
+        4: '4 / 5 — Bardzo dobry',
+        5: '5 / 5 — Rewelacyjny'
+      };
+      labelEl.textContent = ratingDescriptions[currentRating] || `${currentRating} / 5`;
+
+      starsWrap.innerHTML = '';
+      for (let score = 1; score <= 5; score++) {
+        const isFilled = score <= currentRating;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `Oceń na ${score} z 5 gwiazdek`);
+        btn.className = 'p-1 rounded-lg hover:bg-amber-100/80 active:scale-90 transition';
+        btn.innerHTML = `<span class="material-symbols-rounded ${isFilled ? 'filled text-amber-400' : 'text-slate-300'} text-2xl">star</span>`;
+
+        btn.addEventListener('click', () => {
+          if (!activeDetailRecipeId) return;
+          const nextScore = currentRating === score ? 0 : score;
+          setRecipeRating(activeDetailRecipeId, nextScore);
+        });
+
+        starsWrap.appendChild(btn);
+      }
+    }
+
+    function setRecipeRating(recipeId, newScore) {
+      const target = recipes.find((r) => r.id === recipeId);
+      if (!target) return;
+
+      requireWriteAuthorization(
+        'Podaj hasło zapisu, aby zapisać ocenę przepisu w recipes.json.',
+        async () => {
+          try {
+            const nextRecipes = recipes.map((r) =>
+              r.id === recipeId
+                ? { ...r, rating: newScore, updatedAt: new Date().toISOString() }
+                : r
+            );
+            await saveRecipesToCloud(nextRecipes);
+            const updatedTarget = recipes.find((r) => r.id === recipeId);
+            if (updatedTarget && activeDetailRecipeId === recipeId) {
+              renderDetailRatingUI(updatedTarget);
+            }
+            showToast(newScore > 0 ? `Zapisano ocenę ${newScore}/5` : 'Usunięto ocenę przepisu.');
+          } catch (err) {
+            showToast(err.message || 'Nie udało się zapisać oceny.', true);
+          }
+        }
+      );
+    }
 
     function resolveCombinedAlternative(alts) {
       if (!alts || typeof alts !== 'object') return null;
@@ -1261,6 +1591,7 @@
       document.getElementById('detail-title').textContent = data.title;
       document.getElementById('detail-time').textContent = `${data.prepTime} min`;
       document.getElementById('detail-servings').textContent = `${data.servings} ${data.servingsUnit}`;
+      renderDetailRatingUI(recipe);
 
       const warnBox = document.getElementById('detail-sugar-warning');
       const warnIcon = document.getElementById('detail-sugar-warning-icon');
@@ -1349,7 +1680,7 @@
     }
 
     // =========================================================================
-    // EDYTOR PRZEPISU + DRAG & MOVE DLA SKŁADNIKÓW I KROKÓW
+    // EDYTOR PRZEPISU + DRAG & MOVE
     // =========================================================================
     let activeDragState = null;
 
@@ -1495,9 +1826,6 @@
       });
     }
 
-    // =========================================================================
-    // SKALOWANIE SKŁADNIKÓW WEDŁUG LICZBY I PRZELICZNIKA JEDNOSTEK (AI RATIO)
-    // =========================================================================
     const DEFAULT_UNIT_CONVERSIONS = {
       'porcji': 1,
       'sztuk': 1,
@@ -1680,7 +2008,6 @@
         editorBaseServings = targetServings;
       }
 
-      // Przelicznik uwzględniający zarówno zmianę liczby, jak i zmianę jednostki (np. 8 sztuk -> 2 porcje obiadowe = 16 sztuk => ×2.0)
       const baseEquivalent = editorBaseServings * getUnitWeight(editorBaseUnit);
       const targetEquivalent = targetServings * getUnitWeight(currentUnit);
       const ratio = baseEquivalent > 0 ? targetEquivalent / baseEquivalent : targetServings / editorBaseServings;
@@ -1695,7 +2022,6 @@
         }
       });
 
-      // Skalowanie w tle alternatywnego przepisu (Thermomix TM6 + zamiennik cukru)
       if (window.__baseRecipeAlternative && window.__pendingRecipeAlternatives && window.__pendingRecipeAlternatives.thermomixSugarFree) {
         const baseAlt = window.__baseRecipeAlternative;
         const baseAltServings = Number(baseAlt.servings) > 0 ? Number(baseAlt.servings) : editorBaseServings;
@@ -1723,9 +2049,6 @@
       }
     }
 
-    // =========================================================================
-    // GENEROWANIE PRZEPISU PRZEZ GEMINI AI NA PODSTAWIE NAZWY POTRAWY
-    // =========================================================================
     function generateRecipeFromDishTitle() {
       const titleInput = document.getElementById('field-title');
       const dishTitle = titleInput.value.trim();
@@ -1764,7 +2087,6 @@
             if (res && res.authError) {
               isWriteUnlocked = false;
               writePassword = '';
-              updateEditLockUI();
               throw new Error(res.error || 'Odmowa dostępu — nieprawidłowe hasło.');
             }
 
@@ -1970,9 +2292,6 @@
       });
     }
 
-    // =========================================================================
-    // SKANOWANIE ZDJĘCIA (TRYB OCR ORAZ TRYB POTRAWY)
-    // =========================================================================
     function setScanMode(mode) {
       scanMode = mode;
       const btnOcr = document.getElementById('btn-mode-ocr');
@@ -2055,7 +2374,6 @@
             if (res && res.authError) {
               isWriteUnlocked = false;
               writePassword = '';
-              updateEditLockUI();
               throw new Error(res.error || 'Odmowa dostępu — nieprawidłowe hasło.');
             }
 
@@ -2090,13 +2408,13 @@
     }
 
     // =========================================================================
-    // INICJALIZACJA ZDARZEŃ PO ZAŁADOWANIU STRONY
+    // INICJALIZACJA ZDARZEŃ
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       renderCategoryChips();
       renderRecipes();
+      updateSelectionBarUI();
 
-      // Przełączniki widoczności hasła (click + touchend dla pełnej responsywności na mobile)
       document.querySelectorAll('.btn-toggle-pwd').forEach((btn) => {
         let lastToggleTime = 0;
         const triggerToggle = (e) => {
@@ -2111,7 +2429,6 @@
         btn.addEventListener('touchend', triggerToggle, { passive: false });
       });
 
-      // Logowanie do aplikacji
       document.getElementById('btn-submit-access').addEventListener('click', handleAccessLogin);
       document.getElementById('input-access-password').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -2120,7 +2437,6 @@
         }
       });
 
-      // Bramka zapisu / edycji
       document.getElementById('btn-submit-write-gate').addEventListener('click', handleWriteGateSubmit);
       document.getElementById('input-write-password').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -2133,33 +2449,35 @@
         document.getElementById('modal-write-gate').classList.add('hidden');
       });
 
-      // Przycisk kłódki w nagłówku
-      document.getElementById('btn-toggle-edit-mode').addEventListener('click', () => {
-        if (isWriteUnlocked) {
-          isWriteUnlocked = false;
-          writePassword = '';
-          updateEditLockUI();
-          showToast('Zablokowano tryb edycji i zapisu.');
-        } else {
-          requireWriteAuthorization('Odblokuj tryb zapisu, edycji i skanowania zdjęć.', () => {
-            showToast('Tryb edycji i zapisu odblokowany.');
-          });
+      // Zaznaczanie wielu przepisów i lista zakupów AI
+      document.getElementById('btn-toggle-select-mode').addEventListener('click', () => {
+        isSelectionMode = !isSelectionMode;
+        updateSelectionBarUI();
+        renderRecipes();
+      });
+
+      document.getElementById('btn-clear-selection').addEventListener('click', () => {
+        selectedRecipeIds.clear();
+        isSelectionMode = false;
+        updateSelectionBarUI();
+        renderRecipes();
+      });
+
+      document.getElementById('btn-generate-shopping-list').addEventListener('click', generateConsolidatedShoppingList);
+
+      document.getElementById('btn-close-shopping-list').addEventListener('click', () => {
+        document.getElementById('modal-shopping-list').classList.add('hidden');
+      });
+
+      document.getElementById('btn-copy-shopping-list').addEventListener('click', async () => {
+        if (!currentShoppingList) return;
+        const plain = formatShoppingListAsText(currentShoppingList);
+        try {
+          await navigator.clipboard.writeText(plain);
+          showToast('Skopiowano listę zakupów do schowka.');
+        } catch (_) {
+          showToast('Nie udało się skopiować listy.', true);
         }
-      });
-
-      // Synchronizacja i eksport JSON
-      document.getElementById('btn-sync-cloud').addEventListener('click', () => {
-        fetchRecipesFromCloud();
-      });
-
-      document.getElementById('btn-export-json').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(recipes, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'recipes.json';
-        a.click();
-        URL.revokeObjectURL(url);
       });
 
       // Wyszukiwarka
@@ -2264,7 +2582,6 @@
         updateEditorPhotoUI();
       });
 
-      // Zapis formularza przepisu (z weryfikacją hasła zapisu)
       document.getElementById('recipe-form').addEventListener('submit', (e) => {
         e.preventDefault();
 
@@ -2336,6 +2653,7 @@
                   image: editorPhotoDataUrl,
                   ingredients,
                   steps,
+                  rating: 0,
                   alternatives: altsToSave,
                   createdAt: new Date().toISOString()
                 });
@@ -2357,7 +2675,6 @@
         );
       });
 
-      // Szczegóły przepisu — przełącznik wersji, edycja i usuwanie
       document.querySelectorAll('.detail-variant-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (!activeDetailRecipeId) return;
@@ -2367,6 +2684,7 @@
           renderDetailContent(recipe, activeDetailVariant);
         });
       });
+
       document.getElementById('btn-detail-close').addEventListener('click', closeRecipeDetail);
       document.getElementById('btn-detail-edit').addEventListener('click', () => {
         if (!activeDetailRecipeId) return;
@@ -2381,6 +2699,8 @@
         const targetId = activeDetailRecipeId;
         requireWriteAuthorization('Podaj hasło zapisu, aby usunąć przepis z Dysku Google.', async () => {
           try {
+            selectedRecipeIds.delete(targetId);
+            updateSelectionBarUI();
             const nextRecipes = recipes.filter((r) => r.id !== targetId);
             await saveRecipesToCloud(nextRecipes);
             closeRecipeDetail();
@@ -2391,7 +2711,6 @@
         });
       });
 
-      // Skaner ze zdjęcia
       document.getElementById('btn-mode-ocr').addEventListener('click', () => setScanMode('ocr'));
       document.getElementById('btn-mode-dish').addEventListener('click', () => setScanMode('dish'));
 
@@ -2412,7 +2731,6 @@
       document.getElementById('btn-clear-scan-img').addEventListener('click', resetScannerImage);
       document.getElementById('btn-run-scan').addEventListener('click', executeImageAnalysis);
 
-      // Fokus na pole hasła przy starcie
       setTimeout(() => {
         const accessInput = document.getElementById('input-access-password');
         if (accessInput) accessInput.focus();
