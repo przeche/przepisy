@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0" rel="stylesheet" />
+  <link rel="manifest" href="./manifest.json" />
   <style>
     * {
       box-sizing: border-box;
@@ -3043,6 +3044,13 @@
         if (accessInput) accessInput.focus();
       }, 100);
     });
+    if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('./sw.js', { scope: '/przepisy/' })
+      .catch((err) => console.warn('Rejestracja SW nieudana:', err));
+  });
+}
   </script>
 </body>
 </html>
