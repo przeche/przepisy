@@ -91,8 +91,13 @@
     <header class="sticky top-0 z-20 bg-emerald-600 text-white px-4 pt-4 pb-3 shadow-md shrink-0">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-emerald-500/80 flex items-center justify-center shadow-inner shrink-0">
-            <span class="material-symbols-rounded filled text-white text-2xl">skillet</span>
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/80 flex items-center justify-center shadow-inner shrink-0 overflow-hidden">
+            <img
+              src="./logo.png"
+              alt="Logo Moje przepisy"
+              class="w-full h-full object-cover"
+              onerror="this.remove(); this.parentElement.innerHTML='<span class=\'material-symbols-rounded filled text-white text-2xl\'>skillet</span>';"
+            />
           </div>
           <div class="min-w-0">
             <h1 class="text-base font-extrabold tracking-tight leading-tight truncate">Moje przepisy</h1>
@@ -3045,12 +3050,13 @@
       }, 100);
     });
     if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register('./sw.js', { scope: '/przepisy/' })
-      .catch((err) => console.warn('Rejestracja SW nieudana:', err));
-  });
-}
+      window.addEventListener('load', () => {
+        navigator.serviceWorker
+          .register('./sw.js', { scope: '/przepisy/' })
+          .catch((err) => console.warn('Rejestracja SW nieudana:', err));
+      });
+    }
   </script>
 </body>
 </html>
+```[cite: 6]
